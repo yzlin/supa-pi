@@ -21,15 +21,15 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@earendil-works/pi-schema": "1.6.0",
+    "@earendil-works/pi-schema": "1.7.0",
     "diff": "^8.0.4",
     "ignore": "^7.0.5"
   },
   "devDependencies": {
-    "@earendil-works/pi-agent-core": "1.6.0",
-    "@earendil-works/pi-ai": "1.6.0",
-    "@earendil-works/pi-coding-agent": "1.6.0",
-    "@earendil-works/pi-tui": "1.6.0",
+    "@earendil-works/pi-agent-core": "1.7.0",
+    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
     "@types/bun": "^1.3.12",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.86.0",
@@ -73,7 +73,6 @@
       "./extensions/notify.ts",
       "./extensions/view-image.ts",
       "./extensions/no-sleep.ts",
-      "./extensions/program-resume",
       "./extensions/trust-github-repos",
       "./extensions/whimsical",
       "./extensions/fast",
