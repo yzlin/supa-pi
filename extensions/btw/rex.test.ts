@@ -16,25 +16,45 @@ const btw = {
 const target = { session: "session:test", block: "block:parent" };
 
 function fakeRex() {
-  const calls: Array<{ method: string; payload: Record<string, unknown> }> = [];
+  const calls: Array<{
+    method: string;
+    session?: string;
+    payload: Record<string, unknown>;
+  }> = [];
   const pi = {
     exec: (program: string, args: string[]) => {
       expect(program).toBe("rex");
-      expect(args.slice(0, 4)).toEqual(["api", "call", "-s", target.session]);
-      const method = args[4] ?? "";
-      calls.push({ method, payload: JSON.parse(args[5] ?? "{}") });
-      const result =
-        method === "session.view"
-          ? {
-              windows: [
-                { window_id: "window:other", layers: [] },
-                {
-                  window_id: "window:parent",
-                  layers: [{ blocks: [{ block_id: target.block }] }],
-                },
-              ],
-            }
-          : { layer_id: "layer:btw", block_ids: ["block:btw"] };
+      expect(args.slice(0, 2)).toEqual(["api", "call"]);
+      const scoped = args[2] === "-s";
+      const session = scoped ? args[3] : undefined;
+      const [method = "", payload = "{}"] = args.slice(scoped ? 4 : 2);
+      calls.push({ method, session, payload: JSON.parse(payload) });
+      const parentWindows = [
+        { window_id: "window:other", layers: [] },
+        {
+          window_id: "window:parent",
+          layers: [{ blocks: [{ block_id: target.block }] }],
+        },
+      ];
+      const results: Record<string, unknown> = {
+        "session.list": {
+          sessions: [
+            { session_id: "session:other" },
+            { session_id: target.session },
+          ],
+        },
+        "session.view": {
+          windows:
+            session === target.session
+              ? parentWindows
+              : [{ window_id: "window:elsewhere", layers: [] }],
+        },
+        "session.new_layer": {
+          layer_id: "layer:btw",
+          block_ids: ["block:btw"],
+        },
+      };
+      const result = results[method];
       return Promise.resolve({
         code: 0,
         stdout: JSON.stringify(result),
@@ -48,12 +68,29 @@ function fakeRex() {
 }
 
 describe("btw rex float", () => {
-  it("detects Rex only when both session and block are set", () => {
+  it("detects Rex from the block, with or without a session", () => {
     expect(rexTarget({ REX_SESSION: "s", REX_BLOCK: "b" })).toEqual({
       session: "s",
       block: "b",
     });
+    // Newer Rex builds set REX_BLOCK but not REX_SESSION.
+    expect(rexTarget({ REX_BLOCK: "b" })).toEqual({ block: "b" });
     expect(rexTarget({ REX_SESSION: "s" })).toBeUndefined();
+  });
+
+  it("finds the parent's session from its block when REX_SESSION is unset", async () => {
+    const { pi, calls } = fakeRex();
+    await openBtwFloat(pi, { block: target.block }, btw);
+
+    expect(calls[0]).toMatchObject({
+      method: "session.list",
+      session: undefined,
+    });
+    const layer = calls.find((c) => c.method === "session.new_layer");
+    expect(layer).toMatchObject({
+      session: target.session,
+      payload: { window_id: "window:parent" },
+    });
   });
 
   it("opens a focused float in the parent's window running a child Pi", async () => {

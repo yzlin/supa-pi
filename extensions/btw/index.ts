@@ -5,7 +5,8 @@
  *   /btw check if there are any TODO comments in src/
  *   /btw -model anthropic/claude-haiku-4-5 count lines of code
  *
- * Inside a Rex terminal (REX_SESSION/REX_BLOCK set), opens a child Pi in a
+ * Inside a Rex terminal (REX_BLOCK set; REX_SESSION optional, otherwise
+ * resolved from the block), opens a child Pi in a
  * Rex floating layer with a snapshot of the conversation; follow-ups stay in
  * the float. Outside Rex, fires off an in-process subagent and shows live
  * progress in a widget above the editor, then a rendered custom message.

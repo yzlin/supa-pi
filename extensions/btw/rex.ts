@@ -9,7 +9,8 @@ const FLOAT_BOUNDS = [0.1, 0.1, 0.8, 0.8];
 const CHILD_TOOLS = "read,bash,edit,write";
 
 export interface RexTarget {
-  session: string;
+  /** Unset on Rex builds that export only REX_BLOCK; found from the block. */
+  session?: string;
   block: string;
 }
 
@@ -29,12 +30,19 @@ interface View {
   }[];
 }
 
+interface SessionList {
+  sessions: { session_id: string }[] | null;
+}
+
 /** The Rex terminal this Pi runs in, or undefined outside Rex. */
 export function rexTarget(
   env: NodeJS.ProcessEnv = process.env,
 ): RexTarget | undefined {
   const { REX_SESSION: session, REX_BLOCK: block } = env;
-  return session && block ? { session, block } : undefined;
+  if (!block) {
+    return undefined;
+  }
+  return session ? { session, block } : { block };
 }
 
 export function floatTitle(task: string): string {
@@ -84,10 +92,15 @@ export async function openBtwFloat(
   target: RexTarget,
   btw: BtwFloat,
 ): Promise<void> {
-  async function api<T>(method: string, args: object): Promise<T> {
+  async function api<T>(
+    session: string | undefined,
+    method: string,
+    args: object,
+  ): Promise<T> {
+    const scope = session ? ["-s", session] : [];
     const { code, stdout, stderr, killed } = await pi.exec(
       "rex",
-      ["api", "call", "-s", target.session, method, JSON.stringify(args)],
+      ["api", "call", ...scope, method, JSON.stringify(args)],
       { timeout: 5000 },
     );
     if (killed || code !== 0) {
@@ -96,11 +109,28 @@ export async function openBtwFloat(
     return JSON.parse(stdout) as T;
   }
 
-  const view = await api<View>("session.view", {});
-  const window = view.windows.find((w) =>
-    w.layers.some((l) => l.blocks?.some((b) => b.block_id === target.block)),
-  );
-  if (!window) {
+  function parentWindow(view: View) {
+    return view.windows.find((w) =>
+      w.layers.some((l) => l.blocks?.some((b) => b.block_id === target.block)),
+    );
+  }
+
+  // Without REX_SESSION, scan the server's sessions for the parent block.
+  const sessions = target.session
+    ? [target.session]
+    : (
+        (await api<SessionList>(undefined, "session.list", {})).sessions ?? []
+      ).map((s) => s.session_id);
+  let session: string | undefined;
+  let window: View["windows"][number] | undefined;
+  for (const candidate of sessions) {
+    window = parentWindow(await api<View>(candidate, "session.view", {}));
+    if (window) {
+      session = candidate;
+      break;
+    }
+  }
+  if (!(session && window)) {
     throw new Error("Rex could not find the parent terminal.");
   }
 
@@ -111,7 +141,7 @@ export async function openBtwFloat(
     mode: 0o600,
   });
 
-  await api("session.new_layer", {
+  await api(session, "session.new_layer", {
     window_id: window.window_id,
     bounds: FLOAT_BOUNDS,
     focus: true,

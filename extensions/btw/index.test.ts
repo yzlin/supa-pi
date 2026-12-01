@@ -74,17 +74,23 @@ function setup(streamReady: Promise<void> = Promise.resolve(), hasUI = false) {
     getThinkingLevel: () => "off",
     exec: (_program: string, args: string[]) => {
       execCalls.push(args);
-      const stdout =
-        args[4] === "session.view"
-          ? JSON.stringify({
-              windows: [
-                {
-                  window_id: "window:parent",
-                  layers: [{ blocks: [{ block_id: process.env.REX_BLOCK }] }],
-                },
-              ],
-            })
-          : JSON.stringify({ layer_id: "layer:btw", block_ids: ["block:btw"] });
+      const method = args[2] === "-s" ? args[4] : args[2];
+      const results: Record<string, unknown> = {
+        "session.list": { sessions: [{ session_id: "session:test" }] },
+        "session.view": {
+          windows: [
+            {
+              window_id: "window:parent",
+              layers: [{ blocks: [{ block_id: process.env.REX_BLOCK }] }],
+            },
+          ],
+        },
+        "session.new_layer": {
+          layer_id: "layer:btw",
+          block_ids: ["block:btw"],
+        },
+      };
+      const stdout = JSON.stringify(results[method ?? ""]);
       return Promise.resolve({ code: 0, stdout, stderr: "", killed: false });
     },
     sendMessage: (message: { details?: unknown }) => {
@@ -152,6 +158,31 @@ describe("/btw", () => {
       expect(harness.execCalls.map((args) => args[4])).toEqual([
         "session.view",
         "session.new_layer",
+      ]);
+      expect(harness.streamedApis).toEqual([]);
+      expect(harness.sentMessages).toEqual([]);
+    } finally {
+      process.env = saved;
+    }
+  });
+
+  it("opens a Rex float when Rex sets only REX_BLOCK", async () => {
+    const saved = { ...process.env };
+    delete process.env.REX_SESSION;
+    process.env.REX_BLOCK = "block:parent";
+    try {
+      const harness = setup(Promise.resolve(), true);
+      await harness.run("say hi");
+      await settle();
+
+      expect(
+        harness.execCalls.map((args) =>
+          args[2] === "-s" ? `${args[3]} ${args[4]}` : args[2],
+        ),
+      ).toEqual([
+        "session.list",
+        "session:test session.view",
+        "session:test session.new_layer",
       ]);
       expect(harness.streamedApis).toEqual([]);
       expect(harness.sentMessages).toEqual([]);
