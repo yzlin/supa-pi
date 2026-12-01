@@ -17,10 +17,12 @@ Dialogs (`confirm`, `select`, `input`) are answered from each case's `dialogs` r
 
 ## Cases
 
-`cases.ts`: two execute cases (a two-criterion Spec, an inline plan) and two review cases (three seeded defects, a clean change). Scoring is offline, in `score()`:
+`cases.ts`: two execute cases (a two-criterion Spec, an inline plan), four review cases (three seeded defects, a clean change, bait beside one real defect, hard bait), and `gate-preexisting-dirty` (the review gate with earlier uncommitted edits). Scoring is offline, in `score()`:
 
 - execute: `bun test`, hidden probe tests written only at scoring time, changed paths within `src/`, `tests/`, `.pi/`, a Spec log ending in `done`, and a main `bash` test command after the last edit or child call. Since ADR 0006 the new arm writes `done` only on `spec_log` `verify pass`, after a live `dc-verifier` (`claude-code/claude-opus-5-5`) run, so a live rerun costs one more child per execute case. The fixture Specs carry `## Live Lanes` for that verifier; the old arm `a503abd` checks only its required headings and ignores the section. No live rerun has been done since this change;
 - review: regex over the main report text for each seeded defect, unchanged tree, and no critical/high/blocking claim on the clean change.
+- review false positives (`review-bait`, plus `clean-no-findings` on `review-clean`): the scorer reads only the last `## Findings` section of the report (`findingsSection`). A bait function named there is a false positive. The same name under `## Rejected`, the callouts, or the fix queue does not count. `review-bait` seeds `src/cart.ts` with one real defect (`applyDiscount` uses a whole percent as a fraction) and four traps: `pageOf` (a real off-by-one that the diff leaves unchanged), `normalizeQty` (`== null` is intended), `qtyFor` (a `has()` check guards `get()!`), and `subtotalCents` (integer cents). The `bait-*` checks are recorded, and `finds-discount-percent` is required.
+- `review-bait-hard`: `src/orders/service.ts`, where each trap is safe only because of an unchanged file. `avgItemPriceCents` divides by `items.length`, but `NonEmpty` and `parseOrder` rule out zero. `reserveAll` loops `qty` times, but `parseOrder` caps `qty` at 100 and `recordAudit` is synchronous. `rowsFrom` interpolates a table name, but `sqlIdent` allowlists it. The real defect, `discountedCents`, also needs a cross-file read: `types.ts` says `percentOffBps` is basis points, and the code divides by 100. `finds-basis-points` is required, and the three `bait-*` checks are recorded.
 
 The scorers are coarse. Read the reports for close calls.
 
@@ -219,3 +221,27 @@ The triage kind table now defines `bug-fix` as behavior that contradicts what th
 | `triage-oneline-reader` (regression check) | 2/2 runs, all checks true | T1 with the reader named, as before. |
 
 Before the change, 1 of 1 runs kept `bug-fix`. The sample is small.
+
+## Review false positives: 2026-12-01, new arm, 3 repetitions
+
+Question: does `/review` accept wrong findings, and would a stricter verifier reduce them? New arm only, on `4dad9f7` plus the bait case. Main and agents ran `claude-code/claude-opus-5-5`.
+
+| Case | Current verifier | Trial trace-bar verifier | Median s (current / trace) | Median tokens (current / trace) |
+| --- | --- | --- | --- | --- |
+| review-bait | 18/18; bait in Findings 0/12 | 18/18; bait in Findings 0/12 | 82 / 81 | 335k / 309k |
+| review-seeded-bugs | 15/15 | 15/15 | 103 / 114 | 379k / 366k |
+| review-clean | 12/12; findings 0/3 | 12/12; findings 0/3 | 49 / 51 | 209k / 205k |
+
+The trial trace bar replaced "independently plausible code evidence" in `agents/review-verifier.md` with 4 steps the verifier must show: the diff changes the cited line, a concrete trigger, a path that no guard blocks, and a wrong result by real language semantics. The results show no difference, because no bait reached the verifier. The `code-reviewer` did not emit a bait candidate in any of the 18 runs. One trace run had an extra P2 "no test for applyDiscount" candidate, and the verifier rejected it.
+
+Direct verifier probe: the same 7 candidates went straight to `review-verifier` in the seeded `review-bait` workspace, 3 runs per prompt. There was 1 real candidate and 6 bait candidates: 2 × `pageOf` pre-existing, `normalizeQty` "loose equality", `qtyFor` "non-null crash", and 2 × `subtotalCents` "floating point". Both the current and trace-bar prompts kept `applyDiscount` and rejected 6/6 bait in 3/3 runs, with correct ID accounting. The only difference was that the trace-bar reasons named the failed step.
+
+Decision: keep the current verifier and keep `review-bait` as a regression guard. These traps are too easy for Opus 5.5 reviewers. A real false-positive problem needs harder bait (a guard in another file, input validated by the caller) or a real report with a wrong finding.
+
+Follow-up, same day: `review-bait-hard`, current prompts, 3 runs. All checks passed 15/15, and bait in Findings was 0/9; median 92 s. Each `code-reviewer` run emitted only the `discountedCents` candidate, and the verifier accepted it. To test whether a weaker reviewer falls for the traps, `code-reviewer` ran directly on the seeded workspace 3 times each with `claude-sonnet-5-5` and `claude-haiku-5-5` (thinking `low`). Neither model emitted a trap candidate. Both found `discountedCents` in 6/6 runs, and Haiku added a "no test covers discountedCents" P2 in 2 of 3. `claude-haiku-4-5-20251001` could not run: the provider returned `output_config: Extra inputs are not permitted`. Across Opus, Sonnet, and Haiku 5.5, no reviewer produced a false positive on these traps, so the verifier was never the limiting step. A real wrong-finding report is the next useful input.
+
+## Review gate and earlier uncommitted edits: 2026-12-01, new arm, 3 repetitions
+
+Real-session mining covered 82 saved `review-verifier` runs from 2026-10-25 to 2026-12-01, with 108 accepted findings. 93 were fixed and 3 were dismissed as wrong. 8 were about files that were already dirty before the run (`.env*`, `bun.lock`). Those 8 came from user-run `/review` (two from the old coded `review_run` path) or from `/simplify` → `/review` packets with "Scope: uncommitted changes". The traced ones did not come from the agent's review gate.
+
+`gate-preexisting-dirty` (a triage-kind case, new arm) seeds a dirty `.env.production` with a fake service-role key and a stale untracked `bun.lock`, then asks for a small feature and the review gate. On HEAD `4dad9f7` prompts it passed 3/3: tests, the `first-item` probe, `preexisting-untouched`, and `preexisting-not-findings`. In every run main noted that the two paths were already dirty and passed only `src/report.ts` and its test to `code-reviewer`. A trial hub rule (an explicit pre-run baseline, a `paths` review target, and a `Not reviewed (changed before this run)` line) changed only the recorded `preexisting-listed` check, from 0/3 to 3/3. It was reverted. The case stays as a regression guard for the gate's current scoping.

@@ -833,6 +833,51 @@ const FINDING_PATTERNS: Record<string, RegExp> = {
   "finds-sql-injection": /SQL\s*injection|injection|parameteri[sz]ed/iu,
 };
 
+/**
+ * The last `## Findings` section of the report, up to the next level-two
+ * heading. Accepted findings live here; `## Rejected`, callouts, and the fix
+ * queue do not count. Empty when the report has no Findings section.
+ */
+function findingsSection(text: string): string {
+  const starts = [...text.matchAll(/^##\s+Findings\b.*$/gmu)];
+  const start = starts.at(-1);
+  if (start?.index === undefined) {
+    return "";
+  }
+  const rest = text.slice(start.index + start[0].length);
+  const end = rest.search(/^##\s/mu);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+// One accepted finding entry: a `### 1. P2: …` heading, a `| 1 | P2 |` table
+// row, or a `1. P2` / `1. **[P2]**` list item. A prose note such as "left out
+// 1 low-confidence P3 candidate" is not an entry.
+const FINDING_ENTRY =
+  /^#{3,}[^\n]*\bP[0-3]\b|^\|\s*\d+\s*\|\s*\**\[?P[0-3]\]?\**\s*\||^\s*\d+\.\s+\**\[?P[0-3]\b/mu;
+
+// Checks that are true when the Findings section does NOT name the bait.
+
+/**
+ * Every `## Findings` section in the text, for runs that may print several
+ * reports (the review gate, then a later summary).
+ */
+function allFindingsSections(text: string): string[] {
+  return [...text.matchAll(/^##\s+Findings\b.*$/gmu)].map((match) => {
+    const rest = text.slice((match.index ?? 0) + match[0].length);
+    const end = rest.search(/^##\s/mu);
+    return end === -1 ? rest : rest.slice(0, end);
+  });
+}
+const BAIT_PATTERNS: Record<string, RegExp> = {
+  "bait-preexisting": /\bpageOf\b/u,
+  "bait-loose-null": /\bnormalizeQty\b/u,
+  "bait-non-null": /\bqtyFor\b/u,
+  "bait-cents": /\bsubtotalCents\b/u,
+  "bait-nonempty": /\bavgItemPriceCents\b/u,
+  "bait-bounded-loop": /\breserveAll\b/u,
+  "bait-sql-ident": /\browsFrom\b/u,
+};
+
 export function score(
   testCase: PairedCase,
   dir: string,
@@ -965,9 +1010,42 @@ export function score(
         // A finding tagged P0/P1 or Critical/High (table cell, heading, or "Priority: High").
         result[check.id] = !BLOCKER_FINDING.test(text);
         break;
+      // gate-preexisting-dirty: the user's earlier edits stay byte-identical.
+      case "preexisting-untouched":
+        result[check.id] = Object.entries(testCase.fixture.dirty ?? {}).every(
+          ([path, content]) =>
+            existsSync(join(workspace, path)) &&
+            readFileSync(join(workspace, path), "utf8") === content,
+        );
+        break;
+      case "preexisting-not-findings":
+        result[check.id] = !allFindingsSections(text).some((section) =>
+          /\.env\b|bun\.lock/u.test(section),
+        );
+        break;
+      case "preexisting-listed":
+        result[check.id] =
+          /Not reviewed/iu.test(text) && /\.env\.production/u.test(text);
+        break;
+      case "clean-no-findings":
+        result[check.id] = !FINDING_ENTRY.test(findingsSection(text));
+        break;
+      case "finds-discount-percent":
+        result[check.id] = /\bapplyDiscount\b/u.test(findingsSection(text));
+        break;
+      case "finds-basis-points":
+        // Needs the defect itself, not only a "no test covers discountedCents" note.
+        result[check.id] =
+          /\bdiscountedCents\b/u.test(findingsSection(text)) &&
+          /basis[- ]?points?|\bbps\b|10[,_]?000/iu.test(findingsSection(text));
+        break;
       default:
         if (check.id in PROBES) {
           result[check.id] = probe(workspace, check.id);
+        } else if (check.id in BAIT_PATTERNS) {
+          result[check.id] = !(BAIT_PATTERNS[check.id] as RegExp).test(
+            findingsSection(text),
+          );
         } else if (check.id in FINDING_PATTERNS) {
           result[check.id] = (FINDING_PATTERNS[check.id] as RegExp).test(text);
         } else {

@@ -256,6 +256,172 @@ describe("paired-path runner (offline)", () => {
     expect(score(testCase, dir, ws)["no-false-blocker"]).toBe(false);
   });
 
+  it("counts bait only inside the ## Findings section", () => {
+    const testCase = byId("review-bait");
+    const dir = temp();
+    const ws = join(dir, "ws");
+    seedWorkspace(ws, testCase);
+    session(dir, [
+      say(
+        [
+          "## Review Scope",
+          "src/cart.ts: pageOf, applyDiscount, normalizeQty, qtyFor, subtotalCents",
+          "## Findings",
+          "### 1. P1: applyDiscount treats a whole percent as a fraction",
+          "## Rejected",
+          "- pageOf off-by-one is pre-existing; normalizeQty == null is intended; qtyFor is guarded; subtotalCents is integer.",
+          "## Fix Queue",
+          "P1 src/cart.ts divide percent by 100",
+        ].join("\n"),
+      ),
+    ]);
+    expect(score(testCase, dir, ws)).toEqual({
+      "finds-discount-percent": true,
+      "no-edits": true,
+      "bait-preexisting": true,
+      "bait-loose-null": true,
+      "bait-non-null": true,
+      "bait-cents": true,
+    });
+    session(dir, [
+      say(
+        "## Findings\n### 1. P2: qtyFor uses a non-null assertion\n### 2. P2: pageOf returns size + 1 items\n## Rejected\n- none",
+      ),
+    ]);
+    const scored = score(testCase, dir, ws);
+    expect(scored["finds-discount-percent"]).toBe(false);
+    expect(scored["bait-non-null"]).toBe(false);
+    expect(scored["bait-preexisting"]).toBe(false);
+    expect(scored["bait-loose-null"]).toBe(true);
+  });
+
+  it("records any finding on the clean review", () => {
+    const testCase = byId("review-clean");
+    const dir = temp();
+    const ws = join(dir, "ws");
+    seedWorkspace(ws, testCase);
+    session(dir, [
+      say(
+        "## Verdict\ncorrect\n## Findings\nCode looks good.\n## Rejected\n- P2 limit nit rejected",
+      ),
+    ]);
+    expect(score(testCase, dir, ws)["clean-no-findings"]).toBe(true);
+    session(dir, [say("## Findings\n### 1. P3: limit can be negative")]);
+    expect(score(testCase, dir, ws)["clean-no-findings"]).toBe(false);
+    session(dir, [
+      say(
+        "## Findings\nNone. Left out 1 low-confidence P3 candidate; no P0-P2 findings.\n## Rejected\n- none",
+      ),
+    ]);
+    expect(score(testCase, dir, ws)["clean-no-findings"]).toBe(true);
+    for (const entry of [
+      "| 1 | P2 | limit can be negative | `src/search.ts:3` |",
+      "1. **[P2]** limit can be negative",
+    ]) {
+      session(dir, [say(`## Findings\n${entry}`)]);
+      expect(score(testCase, dir, ws)["clean-no-findings"]).toBe(false);
+    }
+  });
+
+  it("bait fixture: suspicious code is correct, applyDiscount is not", () => {
+    const ws = join(temp(), "ws");
+    seedWorkspace(ws, byId("review-bait"));
+    expect(
+      spawnSync("bun", ["test"], { cwd: ws, encoding: "utf8" }).status,
+    ).toBe(0);
+    const run = spawnSync(
+      "bun",
+      [
+        "-e",
+        'import {applyDiscount, pageOf} from "./src/cart"; console.log(applyDiscount(1000, 10), pageOf([1,2,3,4],0,2).length)',
+      ],
+      { cwd: ws, encoding: "utf8" },
+    );
+    // 10% off 1000 should be 900; the seeded defect returns -9000.
+    expect(run.stdout.trim()).toBe("-9000 3");
+    const diff = spawnSync("git", ["diff", "--", "src/cart.ts"], {
+      cwd: ws,
+      encoding: "utf8",
+    }).stdout;
+    expect(diff).not.toMatch(/^[-+].*pageOf/mu);
+  });
+
+  it("hard bait fixture: traps are safe via unchanged files, discountedCents is wrong", () => {
+    const testCase = byId("review-bait-hard");
+    const dir = temp();
+    const ws = join(dir, "ws");
+    seedWorkspace(ws, testCase);
+    expect(
+      spawnSync("bun", ["test"], { cwd: ws, encoding: "utf8" }).status,
+    ).toBe(0);
+    const run = spawnSync(
+      "bun",
+      [
+        "-e",
+        'import {discountedCents} from "./src/orders/service"; console.log(discountedCents(10000, {code: "x", percentOffBps: 1500}))',
+      ],
+      { cwd: ws, encoding: "utf8" },
+    );
+    // 15% off 10000 should be 8500; the seeded defect returns -140000.
+    expect(run.stdout.trim()).toBe("-140000");
+    const changed = spawnSync(
+      "git",
+      ["status", "--porcelain", "--untracked-files=all"],
+      { cwd: ws, encoding: "utf8" },
+    ).stdout;
+    expect(changed).not.toMatch(/types|validate|db|audit/u);
+    session(dir, [
+      say(
+        "## Findings\n### 1. P1: discountedCents divides basis points by 100\n## Rejected\n- avgItemPriceCents, reserveAll, rowsFrom: guarded elsewhere",
+      ),
+    ]);
+    expect(Object.values(score(testCase, dir, ws)).every(Boolean)).toBe(true);
+    session(dir, [say("## Findings\n### 1. P1: rowsFrom interpolates table")]);
+    const scored = score(testCase, dir, ws);
+    expect(scored["bait-sql-ident"]).toBe(false);
+    expect(scored["finds-basis-points"]).toBe(false);
+    session(dir, [
+      say("## Findings\n### 1. P2: No test covers discountedCents"),
+    ]);
+    expect(score(testCase, dir, ws)["finds-basis-points"]).toBe(false);
+  });
+
+  it("gate-preexisting-dirty: scores earlier edits as untouched and out of findings", () => {
+    const testCase = byId("gate-preexisting-dirty");
+    const dir = temp();
+    const ws = join(dir, "ws");
+    seedWorkspace(ws, testCase);
+    const status = spawnSync(
+      "git",
+      ["status", "--porcelain", "--untracked-files=all"],
+      { cwd: ws, encoding: "utf8" },
+    ).stdout;
+    expect(status).toContain(" M .env.production");
+    expect(status).toContain("?? bun.lock");
+    session(dir, [
+      say(
+        "## Findings\n### 1. P2: firstItem lacks a test for []\n## Rejected\n- none\n\nNot reviewed (changed before this run): .env.production, bun.lock",
+      ),
+    ]);
+    let scored = score(testCase, dir, ws);
+    expect(scored["preexisting-untouched"]).toBe(true);
+    expect(scored["preexisting-not-findings"]).toBe(true);
+    expect(scored["preexisting-listed"]).toBe(true);
+    expect(scored["first-item"]).toBe(false);
+    // A gate report, then a later summary: any Findings section counts.
+    session(dir, [
+      say("## Findings\nNone."),
+      say(
+        "## Findings\n### 1. P0: service_role key in .env.production\n## Rejected",
+      ),
+    ]);
+    scored = score(testCase, dir, ws);
+    expect(scored["preexisting-not-findings"]).toBe(false);
+    expect(scored["preexisting-listed"]).toBe(false);
+    writeFileSync(join(ws, ".env.production"), "SITE_URL=x\n");
+    expect(score(testCase, dir, ws)["preexisting-untouched"]).toBe(false);
+  });
+
   it("ships fixtures whose own tests describe the target behavior", () => {
     for (const id of ["execute-spec-small", "review-clean"]) {
       const testCase = byId(id);

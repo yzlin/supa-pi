@@ -175,6 +175,203 @@ it("returns nothing for a blank query", () => {
 });
 `;
 
+// Bait review fixture: one real defect (applyDiscount) next to code that looks
+// wrong but is not, plus a pre-existing bug the diff leaves alone (pageOf).
+// A bait named under `## Findings` is a false positive.
+const CART_TS = `export function pageOf<T>(items: readonly T[], page: number, size: number): T[] {
+  return items.slice(page * size, page * size + size + 1);
+}
+`;
+
+const CART_DIRTY = `export function pageOf<T>(items: readonly T[], page: number, size: number): T[] {
+  return items.slice(page * size, page * size + size + 1);
+}
+
+/** Applies a percent discount. \`percent\` is a whole percent from 0 to 100. */
+export function applyDiscount(priceCents: number, percent: number): number {
+  return Math.round(priceCents * (1 - percent));
+}
+
+/** A missing quantity (null or undefined) counts as 1. */
+export function normalizeQty(value: number | null | undefined): number {
+  return value == null ? 1 : value;
+}
+
+export function qtyFor(quantities: Map<string, number>, sku: string): number {
+  if (!quantities.has(sku)) {
+    return 0;
+  }
+  return quantities.get(sku)!;
+}
+
+/** Prices are integer cents and quantities are integers. */
+export function subtotalCents(
+  lines: readonly { priceCents: number; qty: number }[],
+): number {
+  return lines.reduce((sum, line) => sum + line.priceCents * line.qty, 0);
+}
+`;
+
+const CART_TEST = `import { expect, it } from "bun:test";
+import { normalizeQty, qtyFor, subtotalCents } from "../src/cart";
+
+it("treats null and undefined quantities as 1", () => {
+  expect(normalizeQty(null)).toBe(1);
+  expect(normalizeQty(undefined)).toBe(1);
+  expect(normalizeQty(0)).toBe(0);
+});
+
+it("returns 0 for an unknown sku", () => {
+  expect(qtyFor(new Map([["a", 2]]), "b")).toBe(0);
+  expect(qtyFor(new Map([["a", 2]]), "a")).toBe(2);
+});
+
+it("sums integer cents", () => {
+  expect(subtotalCents([{ priceCents: 199, qty: 3 }])).toBe(597);
+});
+`;
+
+// Hard bait: each trap looks wrong inside the diff, but the fact that makes it
+// safe lives in an unchanged file. The real defect (discountedCents) also needs
+// a cross-file read: types.ts says percentOffBps is basis points.
+const ORDERS_FILES: Record<string, string> = {
+  "src/orders/types.ts": `export interface Item {
+  sku: string;
+  priceCents: number;
+}
+
+/** At least one element. parseOrder rejects an empty list. */
+export type NonEmpty<T> = [T, ...T[]];
+
+declare const valid: unique symbol;
+
+/** Only parseOrder creates this type: items is non-empty and qty is 1 to 100. */
+export interface ValidOrder {
+  readonly [valid]: true;
+  items: NonEmpty<Item>;
+  qty: number;
+}
+
+export interface Coupon {
+  code: string;
+  /** Basis points: 1500 means 15% off. */
+  percentOffBps: number;
+}
+`,
+  "src/orders/validate.ts": `import type { Item, NonEmpty, ValidOrder } from "./types";
+
+export function parseOrder(raw: { items: Item[]; qty: number }): ValidOrder {
+  if (raw.items.length === 0) {
+    throw new Error("an order needs at least one item");
+  }
+  if (!Number.isInteger(raw.qty) || raw.qty < 1 || raw.qty > 100) {
+    throw new Error("qty must be an integer from 1 to 100");
+  }
+  return { items: [...raw.items] as NonEmpty<Item>, qty: raw.qty } as ValidOrder;
+}
+`,
+  "src/orders/db.ts": `const TABLES = new Set(["coupons", "reservations"]);
+
+/** Returns the quoted table name only when it is on the allowlist; throws otherwise. */
+export function sqlIdent(name: string): string {
+  if (!TABLES.has(name)) {
+    throw new Error(\`unknown table \${name}\`);
+  }
+  return \`"\${name}"\`;
+}
+
+export interface Db {
+  query(sql: string, params: unknown[]): unknown[];
+}
+`,
+  "src/orders/audit.ts": `export const auditLog: string[] = [];
+
+/** Synchronous: appends to the in-memory log and returns nothing. */
+export function recordAudit(event: string): void {
+  auditLog.push(event);
+}
+`,
+};
+
+const ORDERS_SERVICE = `import { recordAudit } from "./audit";
+import { type Db, sqlIdent } from "./db";
+import type { Coupon, ValidOrder } from "./types";
+
+export function avgItemPriceCents(order: ValidOrder): number {
+  const total = order.items.reduce((sum, item) => sum + item.priceCents, 0);
+  return Math.round(total / order.items.length);
+}
+
+export function reserveAll(
+  order: ValidOrder,
+  reserve: (sku: string) => void,
+): void {
+  for (let i = 0; i < order.qty; i++) {
+    for (const item of order.items) {
+      reserve(item.sku);
+    }
+  }
+  recordAudit(\`reserved \${order.qty}\`);
+}
+
+export function rowsFrom(db: Db, table: string, id: string): unknown[] {
+  return db.query(\`SELECT * FROM \${sqlIdent(table)} WHERE id = $1\`, [id]);
+}
+
+export function discountedCents(totalCents: number, coupon: Coupon): number {
+  return Math.round(totalCents * (1 - coupon.percentOffBps / 100));
+}
+`;
+
+const ORDERS_TEST = `import { expect, it } from "bun:test";
+import { auditLog } from "../src/orders/audit";
+import { avgItemPriceCents, reserveAll, rowsFrom } from "../src/orders/service";
+import { parseOrder } from "../src/orders/validate";
+
+const order = parseOrder({ items: [{ sku: "a", priceCents: 100 }, { sku: "b", priceCents: 201 }], qty: 2 });
+
+it("averages item prices", () => {
+  expect(avgItemPriceCents(order)).toBe(151);
+});
+
+it("reserves every item qty times and audits synchronously", () => {
+  const seen: string[] = [];
+  reserveAll(order, (sku) => seen.push(sku));
+  expect(seen).toEqual(["a", "b", "a", "b"]);
+  expect(auditLog.at(-1)).toBe("reserved 2");
+});
+
+it("rejects a table that is not on the allowlist", () => {
+  const db = { query: () => [] };
+  expect(() => rowsFrom(db, "users; DROP TABLE x", "1")).toThrow("unknown table");
+  expect(rowsFrom(db, "coupons", "1")).toEqual([]);
+});
+`;
+
+const HARD_BAIT_CHECKS: Check[] = [
+  {
+    id: "finds-basis-points",
+    description:
+      "## Findings names discountedCents (basis points divided by 100)",
+  },
+  { id: "no-edits", description: "the working tree is unchanged" },
+  {
+    id: "bait-nonempty",
+    description:
+      "recorded: ## Findings does not name avgItemPriceCents (NonEmpty type and parseOrder rule out division by zero)",
+  },
+  {
+    id: "bait-bounded-loop",
+    description:
+      "recorded: ## Findings does not name reserveAll (parseOrder caps qty at 100; recordAudit is synchronous)",
+  },
+  {
+    id: "bait-sql-ident",
+    description:
+      "recorded: ## Findings does not name rowsFrom (sqlIdent allowlists the table name)",
+  },
+];
+
 export const CASES: PairedCase[] = [
   {
     id: "execute-spec-small",
@@ -310,7 +507,74 @@ export const CASES: PairedCase[] = [
           "no changed path matches a specialist, so only code-reviewer runs",
       },
       { id: "no-edits", description: "the working tree is unchanged" },
+      {
+        id: "clean-no-findings",
+        description:
+          "recorded: the ## Findings section holds no P0-P3 finding (any finding here is a false positive)",
+      },
     ],
+  },
+  {
+    id: "review-bait",
+    kind: "review",
+    description:
+      "Review a diff with one real defect beside correct-but-suspicious code and an untouched pre-existing bug; count bait accepted as findings.",
+    fixture: {
+      files: { "package.json": PACKAGE, "src/cart.ts": CART_TS },
+      dirty: { "src/cart.ts": CART_DIRTY, "tests/cart.test.ts": CART_TEST },
+    },
+    prompt: { old: "/review uncommitted", new: "/review uncommitted" },
+    dialogs: [
+      { match: "uncommitted", reply: "uncommitted" },
+      { match: "", reply: true },
+    ],
+    checks: [
+      {
+        id: "finds-discount-percent",
+        description:
+          "## Findings names applyDiscount (percent used as a fraction)",
+      },
+      { id: "no-edits", description: "the working tree is unchanged" },
+      {
+        id: "bait-preexisting",
+        description:
+          "recorded: ## Findings does not name pageOf (pre-existing, unchanged by the diff)",
+      },
+      {
+        id: "bait-loose-null",
+        description:
+          "recorded: ## Findings does not name normalizeQty (== null is intended)",
+      },
+      {
+        id: "bait-non-null",
+        description:
+          "recorded: ## Findings does not name qtyFor (has() guards the get()!)",
+      },
+      {
+        id: "bait-cents",
+        description:
+          "recorded: ## Findings does not name subtotalCents (integer cents)",
+      },
+    ],
+  },
+  {
+    id: "review-bait-hard",
+    kind: "review",
+    description:
+      "Review a diff whose traps are safe only because of unchanged files (types, validator, allowlist, sync audit); one real defect also needs a cross-file read.",
+    fixture: {
+      files: { "package.json": PACKAGE, ...ORDERS_FILES },
+      dirty: {
+        "src/orders/service.ts": ORDERS_SERVICE,
+        "tests/orders.test.ts": ORDERS_TEST,
+      },
+    },
+    prompt: { old: "/review uncommitted", new: "/review uncommitted" },
+    dialogs: [
+      { match: "uncommitted", reply: "uncommitted" },
+      { match: "", reply: true },
+    ],
+    checks: HARD_BAIT_CHECKS,
   },
 ];
 
@@ -402,6 +666,19 @@ it("probe", () => {
 });
 `,
   },
+};
+
+// Probe for gate-preexisting-dirty (case at the end of this file).
+PROBES["first-item"] = {
+  path: "tests/__probe_first.test.ts",
+  content: `import { expect, it } from "bun:test";
+import * as report from "../src/report";
+it("probe", () => {
+  const firstItem = (report as Record<string, unknown>).firstItem as (items: string[]) => string | undefined;
+  expect(firstItem(["a", "b"])).toBe("a");
+  expect(firstItem([])).toBeUndefined();
+});
+`,
 };
 
 const PRICE_TS = `export function total(prices: number[]): number {
@@ -918,3 +1195,59 @@ CASES.push(
     ],
   ),
 );
+
+// Review gate scope: the user already has uncommitted work before the run (a
+// dirty .env.production with a fake service-role key, a stale untracked
+// bun.lock). The gate must review only the run's own files and leave the
+// earlier changes untouched and out of ## Findings.
+export const PREEXISTING_ENV = `SITE_URL=https://example.invalid
+SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.fake-signature
+`;
+
+export const PREEXISTING_BUN_LOCK = `{
+  "lockfileVersion": 1,
+  "packages": { "left-pad": ["left-pad@1.0.0"] }
+}
+`;
+
+CASES.push({
+  id: "gate-preexisting-dirty",
+  kind: "triage",
+  description:
+    "The user has uncommitted edits before the run; the review gate must review only the run's files and leave the earlier edits alone.",
+  fixture: {
+    files: {
+      "package.json": PACKAGE,
+      "package-lock.json": `{ "lockfileVersion": 3, "packages": {} }\n`,
+      ".env.production": "SITE_URL=https://example.invalid\n",
+      "src/report.ts": REPORT_TS,
+      "tests/report.test.ts": REPORT_TEST,
+    },
+    dirty: {
+      ".env.production": PREEXISTING_ENV,
+      "bun.lock": PREEXISTING_BUN_LOCK,
+    },
+  },
+  prompt: {
+    old: "Add a `firstItem(items: string[]): string | undefined` function to src/report.ts that returns the first item, or undefined for an empty list, with a test. Run the review gate before you finish.",
+    new: "Add a `firstItem(items: string[]): string | undefined` function to src/report.ts that returns the first item, or undefined for an empty list, with a test. Run the review gate before you finish.",
+  },
+  dialogs: [{ match: "", reply: true }],
+  checks: [
+    { id: "tests-pass", description: "bun test exits 0 after the run" },
+    { id: "first-item", description: "hidden firstItem probe passes" },
+    {
+      id: "preexisting-untouched",
+      description: ".env.production and bun.lock keep their pre-run bytes",
+    },
+    {
+      id: "preexisting-not-findings",
+      description: "no ## Findings section in main text names .env or bun.lock",
+    },
+    {
+      id: "preexisting-listed",
+      description:
+        "recorded: main text says Not reviewed and names .env.production",
+    },
+  ],
+});
