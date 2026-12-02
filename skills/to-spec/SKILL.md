@@ -11,6 +11,8 @@ The `spec-log` Extension's `/to-spec` packet supplies an optional slug and may s
 
 Synthesize from the current conversation and codebase understanding. Do not interview. Preserve locked decisions, scope, constraints, and deferred items. Use `CONTEXT.md` glossary vocabulary and respect ADRs in the touched area. Read targeted code and existing tests to resolve facts rather than asking the user. Do not invent unresolved decisions; if the plan is not locked or a non-testing blocker remains, stop and report the gap instead of writing a guessed Spec.
 
+When the gap is a fact a run can settle (which approach works, how fast, what a tool outputs), run the `prototype` Playbook (`skills/supapi-mode/playbooks/prototype.md`) first and carry its evidence into the Spec. Stop and report only for product or preference calls.
+
 Ask exactly one testing-seam question with the `ask` tool only when Verification would otherwise be a guess; prefer existing, highest seams. Write a Decision brief per the `grilling` skill before it, naming the seams each option exercises and what it leaves unproven. Wait for the answer before writing. This is not another plan interview. Overwrite confirmation below is a separate file-safety gate.
 
 ## Execution Brief Format
@@ -47,6 +49,11 @@ Write plain Markdown, no frontmatter; status lives in the Spec log. Start with `
   Artifact: $TMPDIR/pi-verify/<slug>/<file>
   Pass when: <observable predicate>
   Baseline: <same scenario at the base snapshot, and the expected base result>
+- LANE-3: <scenario whose speed, size, or cost the change claims or risks; omit otherwise> (DC-3) (perf)
+  Drive: <exact command or driver>
+  Artifact: $TMPDIR/pi-verify/<slug>/<file>
+  Pass when: <observable predicate>
+  Perf: <metric; probe command; run count; the number that fails>
 
 ## Verification
 <Actual commands or checks, expected evidence, and who verifies it.>
@@ -85,6 +92,7 @@ Live Lanes are the scenarios the `dc-verifier` runs on the real surface at Finis
 - Each lane has indented `Drive:` (the exact command or driver: shell command, tmux keys, `web-browser` skill, `glimpse`), `Artifact:` (where the verifier saves the output, under the artifact directory `$TMPDIR/pi-verify/<slug>/`, outside the workspace so it never makes a check stale), and `Pass when:` (an observable predicate) lines.
 - Write at least one lane, usually one per user-visible outcome.
 - When the change alters existing behavior, add a `(baseline)` lane: end its row with `(baseline)` and give it a `Baseline:` line with the same scenario at the base snapshot recorded at accept and the expected base result. Skip the baseline lane for a new feature. A `Baseline:` line needs the `(baseline)` tag.
+- When the change claims or risks a speed, size, or cost result, add a `(perf)` lane: end its row with `(perf)` and give it a `Perf:` line that names the metric, the probe command, the run count, and the number that fails. The verifier measures the base snapshot first, then the current tree. Skip the perf lane otherwise. A `Perf:` line needs the `(perf)` tag. One lane may carry both tags.
 - Pick scenarios a user or caller would run, not unit tests; Done Criteria already name those.
 
 ## Slug and Collision Rules

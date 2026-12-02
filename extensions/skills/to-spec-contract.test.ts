@@ -101,6 +101,14 @@ describe("to-spec resource and instruction contract (not model adherence)", () =
       "Skip the baseline lane for a new feature",
     ]);
     expectInstructions([
+      "When the change claims or risks a speed, size, or cost result, add a `(perf)` lane",
+      "names the metric, the probe command, the run count, and the number that fails",
+      "The verifier measures the base snapshot first, then the current tree",
+      "Skip the perf lane otherwise. A `Perf:` line needs the `(perf)` tag",
+      "run the `prototype` Playbook (`skills/supapi-mode/playbooks/prototype.md`) first",
+      "Stop and report only for product or preference calls",
+    ]);
+    expectInstructions([
       "user- or caller-visible behavior changes",
       "US-1",
       "As a <actor>, I want <capability>, so that <benefit>",

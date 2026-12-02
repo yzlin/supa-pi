@@ -46,7 +46,8 @@ const OPTIONAL_SECTIONS = new Set<string>(["Live Lanes", "Testing Seams"]);
 const DC_ROW = /^- (DC-[1-9][0-9]*): (\S.*)$/u;
 const LANE_ROW = /^- (LANE-[1-9][0-9]*): (\S.*)$/u;
 const LANE_CITATION = /\((DC-[1-9][0-9]*)\)/gu;
-const LANE_FIELD = /^\s+(Drive|Artifact|Pass when|Baseline): \S/u;
+const LANE_FIELD = /^\s+(Drive|Artifact|Pass when|Baseline|Perf): \S/u;
+const LANE_TAGS = /((?:\s*\((?:baseline|perf)\))*)\s*$/u;
 const LANE_FIELDS = ["Drive", "Artifact", "Pass when"] as const;
 const US_ID = /\bUS-[1-9][0-9]*\b/gu;
 const US_DEFINITION = /^(?:- |\d+\. )?(?:\*\*)?(US-[1-9][0-9]*)\b/u;
@@ -299,6 +300,7 @@ export function lintSpec(content: string): string[] {
 interface Lane {
   id: string;
   baseline: boolean;
+  perf: boolean;
   fields: Set<string>;
 }
 
@@ -338,9 +340,11 @@ function lintLanes(rows: string[], dcIds: Set<string>): string[] {
         errors.push(`${id} cites unknown Done Criterion ${ref}.`);
       }
     }
+    const tags = LANE_TAGS.exec(scenario)?.[1] ?? "";
     lanes.push({
       id,
-      baseline: /\(baseline\)\s*$/u.test(scenario),
+      baseline: tags.includes("(baseline)"),
+      perf: tags.includes("(perf)"),
       fields: new Set(),
     });
   }
@@ -357,6 +361,12 @@ function lintLanes(rows: string[], dcIds: Set<string>): string[] {
     }
     if (!lane.baseline && lane.fields.has("Baseline")) {
       errors.push(`${lane.id} has a \`Baseline:\` line but no (baseline) tag.`);
+    }
+    if (lane.perf && !lane.fields.has("Perf")) {
+      errors.push(`${lane.id} is a (perf) lane with no \`Perf:\` line.`);
+    }
+    if (!lane.perf && lane.fields.has("Perf")) {
+      errors.push(`${lane.id} has a \`Perf:\` line but no (perf) tag.`);
     }
   }
   if (!lanes.length) {

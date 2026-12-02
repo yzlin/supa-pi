@@ -149,6 +149,8 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
       "Block only on a problem you can show",
       "A problem the base already has does not block",
       "Report every issue you can prove",
+      "For each `(perf)` lane, run its `Perf:` probe at the base snapshot first",
+      "Mark the lane `ISSUES` when the current number crosses the failing number",
     ]) {
       expect(agent).toContain(rule);
     }

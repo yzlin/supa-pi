@@ -198,6 +198,34 @@ describe("lintSpec Live Lanes", () => {
     );
   });
 
+  const PERF = "\n  Perf: wall ms; probe run x; 10 runs; fails above 120";
+
+  it("Live Lanes: accepts a (perf) lane with a Perf: line", () => {
+    expect(lintSpec(withLanes(lane(1, "(DC-1) (perf)", PERF)))).toEqual([]);
+  });
+
+  it("Live Lanes: accepts a (baseline) (perf) lane with both lines", () => {
+    const both = `\n  Baseline: base prints nothing${PERF}`;
+    expect(
+      lintSpec(withLanes(lane(1, "(DC-1) (baseline) (perf)", both))),
+    ).toEqual([]);
+    expect(
+      lintSpec(withLanes(lane(1, "(DC-1) (perf) (baseline)", both))),
+    ).toEqual([]);
+  });
+
+  it("Live Lanes: rejects (perf) without a Perf: line", () => {
+    expect(lintSpec(withLanes(lane(1, "(DC-1) (perf)")))).toContain(
+      "LANE-1 is a (perf) lane with no `Perf:` line.",
+    );
+  });
+
+  it("Live Lanes: rejects a Perf: line without the (perf) tag", () => {
+    expect(lintSpec(withLanes(lane(1, "(DC-1)", PERF)))).toContain(
+      "LANE-1 has a `Perf:` line but no (perf) tag.",
+    );
+  });
+
   it("Live Lanes: rejects a repeated LANE-n label", () => {
     expect(lintSpec(withLanes(`${BASE}${lane(2)}`))).toContain(
       "Repeated Live Lane label: LANE-2",
