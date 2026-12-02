@@ -2,7 +2,7 @@
 
 Apply when: a check, analysis, or repeated mechanical step is not trivial, or when you hand a recipe to several subagents.
 
-Build the small tool that does or proves the work, instead of doing it by hand. A script runs the same way each time, and a reviewer can rerun it. Work done by hand can only be checked by doing it again.
+Build the small tool that does or proves the work, instead of doing it by hand. A script runs the same way each time, and a reviewer can rerun it. Work done by hand can only be checked by doing it again. The bar is triviality, not repetition: skip the tool only for a couple of obvious edits.
 
 - For verification: a rerunnable check, equivalence diff, or eval scorer, per [Prove It Works](prove-it-works.md).
 - For analysis: a query or script over the data, with its output kept where the user can rerun it.

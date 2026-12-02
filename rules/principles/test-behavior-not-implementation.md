@@ -11,7 +11,7 @@ Judge each test against two imagined edits:
 
 Keep tests that catch the first edit and survive the second; rewrite or delete the rest. Drive the code through its users' interface with a concrete input, derive the expected value from the requirement, and assert what the contract promises, no less and no more.
 
-The contract decides. A mocked external service's payload is behavior; a call to an internal helper is not. An exact error message pins wording no caller reads; the error type callers branch on is the contract. An invariant (a key present in two tables, a compile-time check) is behavior.
+The contract decides. A mocked external service's payload is behavior; a call to an internal helper is not. An exact error message pins wording no caller reads; the error type callers branch on is the contract. An invariant (a key present in two tables, a compile-time check) is behavior. Pair a "this never happens" assertion with a case where it does happen, so the test shows it can see the effect.
 
 Contract tests on prompt or skill text prove wiring only, not model adherence; say so when you report them. Method lives in the `tdd-workflow` skill.
 
