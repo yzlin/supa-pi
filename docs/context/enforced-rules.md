@@ -23,6 +23,8 @@ One row per rule. **Enforced by** names the file that fails when the rule breaks
 | Every Principle a Playbook cites exists, and each pstack Principle carries its MIT credit | `extensions/skills/principles-contract.test.ts` | code: check |
 | Every Playbook in the triage kind table has a file, and every Playbook file except `triage` has a row | `extensions/skills/supapi-mode-contract.test.ts` | code: check |
 | Review adds no specialist the path table does not match | `evals/paired-path/` `no-extra-specialist` (behavior, live runs only); `extensions/skills/review-contract.test.ts` checks the wording only | action: eval or session detector |
+| An extension source file never imports a sibling extension (own files and `extensions/shared/` only) | `extensions/extension-boundaries.test.ts` | code: check |
+| Every relative markdown link in agent-facing docs resolves | `extensions/skills/agent-doc-links-contract.test.ts` | code: check |
 | Delete with `trash`, never `rm` | `AGENTS.global.md` | action: prose |
 | Edit files with the `edit` tool, not Python or ad-hoc scripts | `AGENTS.global.md`; `extensions/skills/global-scope-contract.test.ts` checks the line is present, not obeyed | action: prose |
 | A triaged turn declares its tier (the `tier` tool, or a `Tier:` text line) before the first edit, write, or executor call; at T2, no work outside `.pi/specs/` before a successful `spec_log` `accept` | `extensions/tier-guard.ts`, `extensions/tier-guard.test.ts` | action: typed-tool refusal |
