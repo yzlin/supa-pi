@@ -1,7 +1,6 @@
 ---
 name: performance-optimization
 description: Use when performance requirements exist, users report slow behavior, monitoring shows regressions, Core Web Vitals or load times need improvement, or code handles large datasets/high traffic. Measure first; avoid speculative optimization.
-origin: addyosmani/agent-skills adapted
 ---
 
 # Performance Optimization

@@ -7,8 +7,6 @@ description: Interview users about plans, decisions, ideas, designs, architectur
 
 Use this as the single canonical interview primitive for plans, decisions, and ideas.
 
-Question cadence inspired by [mitsuhiko/agent-stuff's `/discuss`](https://github.com/mitsuhiko/agent-stuff/blob/main/commands/discuss.md) ([Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE)); expressed here with local batching, UI, and lock rules.
-
 ## Ownership
 
 - Walk the user through the decision tree, resolving dependencies between decisions one branch at a time.

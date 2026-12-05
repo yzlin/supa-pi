@@ -41,7 +41,3 @@ Record each decision with what, why, evidence pointer, and result, in the workin
 Check the whole against the Phase A predicate on the real product. Turn any correction you made twice into a test, lint, or script.
 
 **Reply:** the workflow you designed, the rigor level and why, the trail location, what is verified against the predicate, and what is still open. Close with a Final report per the `plain-report` skill.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `figure-it-out` skill](https://github.com/cursor/plugins/tree/main/pstack). Rewritten for Pi.

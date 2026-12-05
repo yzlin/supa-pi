@@ -4,11 +4,6 @@ description:
   React Native and Expo best practices for building performant mobile apps. Use
   for Expo/React Native packages in the target workspace when working on components, list
   performance, animations, or native integrations. Skip browser-only packages.
-license: MIT
-metadata:
-  author: vercel
-  version: '1.0.0'
-  provenance: Imported from local skill snapshot ~/.pi/agent/extensions/supa-pi/skills/react-native-skills at repo commit 8c15b71c838f4ba6d8fe3a182026b8a6523f874f.
 ---
 
 # React Native Skills
@@ -18,8 +13,7 @@ rules across multiple categories covering performance, animations, UI patterns,
 and platform-specific optimizations.
 
 > SupaPi note: Prefer this for mobile app packages and native integrations, not
-> generic React web work. Preserve the vendored layout so future upgrades stay
-> mechanical.
+> generic React web work.
 
 ## When to Apply
 

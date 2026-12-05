@@ -53,7 +53,3 @@ Contract tests on prompt, skill, or doc text guard wiring: an alias that points 
 Write the report in Plain report style per the `plain-report` skill.
 
 **Principles:** `test-behavior-not-implementation`, `subtract-before-you-add`, `prove-it-works`.
-
-## Attribution
-
-Adapted from Maze's MIT-licensed [caldoai `prune-tests` skill](https://github.com/caldoai/skills/tree/d5b68dace378219890d821adb3685538e2c69b04/skills/prune-tests), pinned to commit `d5b68dace378219890d821adb3685538e2c69b04`; see `LICENSE.upstream`. The criteria are rewritten to use the local Principle, and scope, proof, and report steps are added for Pi.

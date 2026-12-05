@@ -36,7 +36,3 @@ Run both for a subsystem; one may be enough for a small change. Reword their fin
 **Principles:** `guard-the-context-window`, `prove-it-works`, `minimize-reader-load`.
 
 **Reply:** the explanation itself, never a report about what you did. Lead with the main point, then what it is, how it works, and why, then the threads worth chasing with `/why` or a follow-up question.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `teach` skill](https://github.com/cursor/plugins/tree/main/pstack). The `how` skill is replaced with the investigation Playbook's how-it-works step, `unslop` with the Voice rules above, and image generation with `showing-me`. Rewritten for Pi.

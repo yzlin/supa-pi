@@ -62,7 +62,3 @@ Ask before you run: live model runs cost money and need user approval of the run
 Write the report in Plain report style per the `plain-report` skill.
 
 **Principles:** `encode-lessons-in-structure`, `subtract-before-you-add`, `explain-the-number`, `prove-it-works`.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `no-prose` skill](https://github.com/cursor/plugins/tree/main/pstack) at `cursor/plugins` commit `aa9d1df`. Scope, the enforcement ladder, and the eval harness are rewritten for Pi.

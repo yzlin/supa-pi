@@ -1,7 +1,6 @@
 ---
 name: plain-report
 description: Write Final reports and reviewer why/change text in Plain report style (~80% ASD-STE100 Simplified Technical English). Use when closing multi-step work or writing review finding text; not for chat replies or progress updates.
-origin: Andrej Karpathy's 2026-10-02 oversight idea; ASD-STE100 principles, paraphrased
 ---
 
 # Plain Report
@@ -42,9 +41,3 @@ These rules apply to surrounding prose only.
 - Lead with the conclusion. If a Final report needs user action, put the specific action and missing prerequisite before completed-work details.
 - Separate verified facts, inferences, and unknowns.
 - State what changed, the validation run, and what remains.
-
-## Attribution
-
-The oversight idea comes from Andrej Karpathy's 2026-10-02 post on understanding LLM outputs.
-ASD-STE100 is the ASD Simplified Technical English specification.
-These rules are a paraphrased subset, not spec text. No specification text or dictionary is copied here.

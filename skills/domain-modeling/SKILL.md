@@ -23,8 +23,6 @@ All three must be `yes` for the item to qualify. Any `no` or `unknown` means it 
 
 Domain-modeling does not directly write durable docs. If a direct request asks for persistence, first finish a completed packet internally in the required format below, then delegate it to `context-docs` for classification and writing. If invoked by `context-docs`, return analysis only and never delegate back; this prevents a delegation loop and leaves persistence ownership with `context-docs`.
 
-Adapted from Matt Pocock's MIT-licensed `domain-modeling` skill at immutable commit [`84fdeffd12f2ee307994d1eb6feb48173b6e0502`](https://github.com/mattpocock/skills/blob/84fdeffd12f2ee307994d1eb6feb48173b6e0502/skills/engineering/domain-modeling/SKILL.md).
-
 The exact five-section format below governs the final user-facing response only for standalone domain-modeling runs that do not hand off persistence. When another skill invokes domain-modeling, or when a persistence request is handed to `context-docs`, complete the same five-section packet for internal caller consumption but do not emit it as the final response; the caller skill governs interaction, writes, and final user-facing output. In standalone responses, use the sections in this order, with no preface, epilogue, or additional Markdown headings. Keep entries concise, evidence-linked when applicable, and safe to hand off as a completed packet. Use the concise empty state shown for a section with no findings.
 
 ## Resolved terms

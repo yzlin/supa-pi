@@ -34,7 +34,3 @@ Use this before you run a live model eval that decides whether to promote, trim,
 ## Report
 
 Lead with the decision: promote, trim, or reject. Then give the preregistered rule, the variants, the checks and rubric, per-arm results with run count and spread, the judge verdict if one ran, any blinding or contamination defects, and the blinded pairs when prose quality matters. Write it per the `plain-report` skill.
-
-## Attribution
-
-Adapted from the controls Lauren Tan added to the MIT-licensed [pstack `poteto-mode` Eval Playbook](https://github.com/cursor/plugins/tree/main/pstack) at `cursor/plugins` commit `aa9d1df`. Rewritten for Pi.

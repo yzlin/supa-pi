@@ -1,11 +1,6 @@
 ---
 name: react-view-transitions
 description: Guide for implementing smooth, native-feeling animations using React's View Transition API (`<ViewTransition>` component, `addTransitionType`, and CSS view transition pseudo-elements). Use when the user requests a browser-based React View Transition or a specific affected route/component needs one. Skip native-only work and verify the target app can use the View Transition API.
-license: MIT
-metadata:
-  author: vercel
-  version: "1.0.0"
-  provenance: Imported from local skill snapshot ~/.pi/agent/extensions/supa-pi/skills/react-view-transitions at repo commit 8c15b71c838f4ba6d8fe3a182026b8a6523f874f.
 ---
 
 # React View Transitions
@@ -13,8 +8,7 @@ metadata:
 Animate between UI states using the browser's native `document.startViewTransition`. Declare *what* with `<ViewTransition>`, trigger *when* with `startTransition` / `useDeferredValue` / `Suspense`, control *how* with CSS classes. Unsupported browsers skip animations gracefully.
 
 > SupaPi note: Use this only for browser-based React surfaces that can opt into
-> View Transition support. Keep the upstream structure intact; most repo-specific
-> customization should stay in routing, not in the reference content.
+> View Transition support.
 
 ## When to Animate
 

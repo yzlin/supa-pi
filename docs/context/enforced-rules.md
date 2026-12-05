@@ -20,7 +20,8 @@ One row per rule. **Enforced by** names the file that fails when the rule breaks
 | Parents read a child's report from the tool result, not `structuredContent` | `extensions/subagent/index.test.ts` (behavior); `extensions/skills/execute-contract.test.ts`, `extensions/skills/review-contract.test.ts` (wording) | code: behavior test |
 | A capped report is omitted, never sent as cut JSON | `extensions/subagent/index.test.ts` | code: behavior test |
 | Command aliases open the listed skill location instead of searching | `extensions/skills/review-contract.test.ts` | code: check |
-| Every Principle a Playbook cites exists, and each pstack Principle carries its MIT credit | `extensions/skills/principles-contract.test.ts` | code: check |
+| Every Principle a Playbook cites exists | `extensions/skills/principles-contract.test.ts` | code: check |
+| Agent-loaded text carries no credit lines; upstream credits live in `CREDITS.md` | `extensions/skills/credits-contract.test.ts` | code: check |
 | Every Playbook in the triage kind table has a file, and every Playbook file except `triage` has a row | `extensions/skills/supapi-mode-contract.test.ts` | code: check |
 | Review adds no specialist the path table does not match | `evals/paired-path/` `no-extra-specialist` (behavior, live runs only); `extensions/skills/review-contract.test.ts` checks the wording only | action: eval or session detector |
 | An extension source file never imports a sibling extension (own files and `extensions/shared/` only) | `extensions/extension-boundaries.test.ts` | code: check |

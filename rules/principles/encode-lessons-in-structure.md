@@ -8,7 +8,3 @@ A repeated instruction is a symptom. Encode the rule where it cannot be skipped:
 - When a fix makes the bad state impossible, ship only that fix. Do not also add an instruction about it.
 - When the rule needs judgment and cannot be encoded, make the instruction prominent and add one example of the failure.
 - Add the regression test in the same change as the fix.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-encode-lessons-in-structure`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

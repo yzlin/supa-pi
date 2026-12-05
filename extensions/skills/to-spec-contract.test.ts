@@ -178,14 +178,4 @@ describe("to-spec resource and instruction contract (not model adherence)", () =
       "Standalone `/to-spec` never starts execution",
     ]);
   });
-
-  it("credits the MIT-licensed upstream ideas and states rejected parts", () => {
-    expectInstructions([
-      "Matt Pocock",
-      "MIT-licensed",
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/to-spec/SKILL.md",
-      "no-interview synthesis, testing seams, glossary/ADR respect, and out of scope",
-      "Rejected parts: issue-tracker publishing and triage labels, extensive story lists, and the no-file-path rule",
-    ]);
-  });
 });

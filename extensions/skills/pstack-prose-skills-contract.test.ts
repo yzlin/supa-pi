@@ -54,13 +54,10 @@ describe("no-prose, reframe, and eval-design (wiring, not model adherence)", () 
   });
 
   for (const name of ["no-prose", "reframe"]) {
-    it(`/${name} opens its skill and credits pstack`, () => {
+    it(`/${name} opens its skill`, () => {
       const alias = read(`prompts/${name}.md`);
       expect(alias).toContain(`Use the \`${name}\` skill as canonical`);
       expect(alias.split("\n").length).toBeLessThan(16);
-      expect(read(`skills/${name}/SKILL.md`)).toContain(
-        `Lauren Tan's MIT-licensed [pstack \`${name}\` skill]`,
-      );
       expect(read("CONTEXT-MAP.md")).toContain(`skills/${name}/SKILL.md`);
       expect(read("README.md")).toContain(`prompts/${name}.md`);
     });

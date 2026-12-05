@@ -58,9 +58,4 @@ describe("take-over skill contract (wiring, not model adherence)", () => {
     );
     expect(alias.split("\n").length).toBeLessThan(16);
   });
-
-  it("credits Lauren Tan without an invented link", () => {
-    expect(skill).toContain("Lauren Tan (poteto)");
-    expect(skill).toContain("they have no public source we can link");
-  });
 });

@@ -183,10 +183,10 @@ describe("diagnose command", () => {
   });
 
   it("keeps durable upstream credits in the diagnose docs", () => {
-    const skill = readRepoFile("skills", "diagnose", "SKILL.md");
+    const credits = readRepoFile("CREDITS.md");
     const readme = readRepoFile("extensions", "diagnose", "README.md");
 
-    for (const doc of [skill, readme]) {
+    for (const doc of [credits, readme]) {
       expect(doc).toContain("Matt Pocock");
       expect(doc).toContain("MIT");
       expect(doc).toContain(

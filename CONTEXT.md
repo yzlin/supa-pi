@@ -54,7 +54,7 @@ The repository is optimized for local workflow quality and maintainable agent be
 - Develop anywhere, but treat `~/.pi/agent` as the live Pi config location described by setup docs.
 - Pi 0.84 or newer owns regular/fullscreen viewport composition. SupaPi defaults newly created settings to fullscreen, supports both modes, and does not rewrite existing TUI-mode preferences.
 - Do not document secrets, credentials, tokens, private keys, or raw sensitive logs.
-- Root project license is MIT. Copied or adapted upstream materials must carry source and license notices in durable docs or README entries.
+- Root project license is MIT. Copied or adapted upstream materials must carry source and license notices in `CREDITS.md`, README entries, or extension docs, never in agent-loaded text (skills, Playbooks, references, Principles, rules, agents, prompts).
 - Domain modeling is skill composition, not a command or production runtime registration; grilling invokes it only when explicit domain signals arise.
 - Linting and formatting use oxlint (type-aware) and oxfmt extending Ultracite presets, tuned to prior Biome intent (Biome-equivalent strictness, Biome-style output, grouped imports) over all repo TypeScript and JSON; strict `tsc` type-checks all repo TypeScript, tests included; `bun run check` (lint, format check, `tsc`) is the gate. Vendored upstream skill examples stay verbatim.
 

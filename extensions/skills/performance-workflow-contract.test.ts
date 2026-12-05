@@ -109,9 +109,6 @@ describe("benchmark checklist contract (wiring, not model adherence)", () => {
     expect(questions).toEqual(questions.toSorted((a, b) => a - b));
     expect(checklist).toContain("Call it inconclusive when");
     expect(checklist).toContain("call the size of the effect a direction");
-    expect(checklist).toContain(
-      "Lauren Tan's MIT-licensed [pstack `benchmark-checklist` skill]",
-    );
   });
 
   it("is reached from the perf Verify step and the explain-the-number Principle", () => {

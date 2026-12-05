@@ -313,13 +313,4 @@ describe("supapi-mode hub contract (not model adherence)", () => {
       "the execute Playbook's push scope",
     );
   });
-
-  it("credits pstack", () => {
-    expect(read("skills/supapi-mode/SKILL.md")).toContain(
-      "Lauren Tan's MIT-licensed",
-    );
-    expect(read("skills/figure-it-out/SKILL.md")).toContain(
-      "Lauren Tan's MIT-licensed",
-    );
-  });
 });

@@ -12,7 +12,3 @@ Maintainability is the work a reader does to understand code. Measure two separa
 - Before you add a layer or a piece of state, check that it removes at least as much load somewhere else.
 
 **The test:** can a new reader answer "where does X come from?" and "what can change X?" in under 30 seconds? If not, cut layers or state.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-minimize-reader-load`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

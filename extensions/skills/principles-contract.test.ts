@@ -51,18 +51,6 @@ describe("principles contract (wiring, not model adherence)", () => {
     }
   });
 
-  it("credits pstack under its MIT license except the ECC-origin search-first", () => {
-    expect(
-      readFileSync(join(principleDir, "LICENSE.upstream"), "utf8"),
-    ).toContain("Copyright (c) 2026 Lauren Tan");
-    for (const name of PRINCIPLES.filter((n) => n !== "search-first")) {
-      expect(principle(name)).toContain(
-        `Lauren Tan's MIT-licensed [pstack \`principle-${name}\`]`,
-      );
-    }
-    expect(principle("search-first")).toContain("Origin: the ECC");
-  });
-
   it("resolves every principle that a Playbook cites", () => {
     for (const file of readdirSync(playbookDir)) {
       const text = readFileSync(join(playbookDir, file), "utf8");

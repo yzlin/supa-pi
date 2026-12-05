@@ -9,7 +9,3 @@ For repo-owned contracts, migrate every caller and delete the old path in the sa
 - Runtime, external, or persisted-state compatibility needs a stated reason and a removal trigger.
 
 **Applies when:** no external user depends on the old shape, the repo can absorb a coordinated break, and the change is part of a simplification or refactor.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-migrate-callers-then-delete-legacy-apis`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

@@ -76,10 +76,4 @@ describe("blast-radius skill contract (wiring, not model adherence)", () => {
       );
     }
   });
-
-  it("credits pstack", () => {
-    expect(skill).toContain(
-      "Lauren Tan's MIT-licensed [pstack `blast-radius` skill]",
-    );
-  });
 });

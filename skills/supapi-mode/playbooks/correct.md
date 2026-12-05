@@ -30,7 +30,3 @@ Do not weaken or delete a check to make a change pass. Ask before a fix changes 
 **Principles:** `encode-lessons-in-structure`, `fix-root-causes`, `prove-it-works`, `migrate-callers-then-delete-legacy-apis`, `sequence-verifiable-units`.
 
 **Reply:** each class with its two occurrences, the level you picked and why a higher one did not work, the fail-then-pass proof for each check, and the rows you changed in `docs/context/enforced-rules.md`.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `correct` skill](https://github.com/cursor/plugins/tree/main/pstack). The rule table moves from the agent instruction file to `docs/context/enforced-rules.md`, with a one-line pointer in `AGENTS.global.md`; the single ladder splits into code and action ladders; rewritten for Pi.

@@ -10,7 +10,3 @@ First ask whether the actors need the same mutable object. If not, remove the sh
 2. **Default: give each actor its own target.** Each parallel writer or throwaway experiment gets its own git worktree under `.pi/worktrees/<slug>` (`git worktree add .pi/worktrees/<slug>`), passed as the `subagent` `cwd`. A worktree inside the repo inherits the parent's workspace trust and project instructions. Merge only at the read or reporting boundary: main reviews each tree's diff and applies it. Two workers writing their own field into one `state.json` still share it; two files do not.
 3. **Clean up with recovery:** `trash .pi/worktrees/<slug> && git worktree prune`. Do not use `git worktree remove`; it deletes permanently.
 4. **Only when one shared target is a real invariant, serialize it structurally:** sequential phases, a single writer, a lockfile, or compare-and-swap. Treat "we need a lock" as a design smell to check first.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-separate-before-serializing-shared-state`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

@@ -81,7 +81,3 @@ Write finding prose in Plain report style per the `plain-report` skill. Stop aft
 ## Not guaranteed
 
 The report-only design drops the old runtime checks. Nothing binds a report to its review run, detects a stale or replayed report, or blocks a second publication. The verifier's ID accounting is checked by you, not by code.
-
-## Attribution
-
-The report-only shape is adapted from Lauren Tan's MIT-licensed [pstack `interrogate` skill](https://github.com/cursor/plugins/tree/main/pstack). Rewritten for Pi.

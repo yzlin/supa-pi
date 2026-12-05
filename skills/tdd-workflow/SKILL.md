@@ -1,7 +1,6 @@
 ---
 name: tdd-workflow
 description: Canonical test-driven methodology for behavior changes and bug fixes.
-origin: ECC
 ---
 
 # Test-Driven Development Workflow

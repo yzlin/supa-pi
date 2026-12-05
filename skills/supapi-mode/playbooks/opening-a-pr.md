@@ -128,7 +128,3 @@ Only after approval:
 Report the final PR URL. If submission fails after approval, report the exact completed step and failure; do not claim a PR exists or retry mutations without fresh user direction.
 
 **Principles:** `prove-it-works`, `sequence-verifiable-units`.
-
-## Attribution
-
-Adapted from Matt Pocock's MIT-licensed in-progress [`pr` skill at commit `c55ee46073ed923f86ce59a5eb3b6d895095d1b7`](https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/in-progress/pr). Its Summary section derives from HumanLayer's MIT-licensed `show-me`; credit is carried by `skills/showing-me`. The Why, Scope, and Tradeoffs sections are adapted from Lauren Tan's MIT-licensed [pstack `opening-a-pr` Playbook](https://github.com/cursor/plugins/tree/main/pstack).

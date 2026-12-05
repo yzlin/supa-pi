@@ -88,10 +88,6 @@ describe("opening-a-pr Playbook contract", () => {
     "Report the final PR URL",
     "If submission fails after approval, report the exact completed step and failure",
     "do not claim a PR exists or retry mutations without fresh user direction",
-    "Matt Pocock's MIT-licensed",
-    "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-    "HumanLayer's MIT-licensed `show-me`; credit is carried by `skills/showing-me`",
-    "pstack `opening-a-pr` Playbook",
   ])("preserves %s", (requirement) => {
     expect(skill).toContain(requirement);
   });

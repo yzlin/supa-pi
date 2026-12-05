@@ -10,7 +10,3 @@ Suspect the premise, not the fixes. Each failed fix is evidence against the beli
 4. **Remove the condition instead of compensating for it**, per [laziness-protocol](laziness-protocol.md). A cleanup mechanism leaves the cause in place and adds work on every run.
 
 **Stop:** no next fix before the premise is written down and tested.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-attack-the-premise`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

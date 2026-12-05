@@ -248,6 +248,6 @@ Use this repo if you want a Pi setup with:
 
 MIT. See [`LICENSE.md`](./LICENSE.md).
 
-Copied or adapted upstream materials keep source and license notes near their usage.
+Copied or adapted upstream materials keep source and license notes in [`CREDITS.md`](./CREDITS.md), this README, or extension docs. Agent-loaded text (skills, Playbooks, references, Principles, rules, agents, prompts) carries no credit lines, so credits do not spend agent context; `extensions/skills/credits-contract.test.ts` enforces this.
 
 The repo-owned [subagent runtime](extensions/subagent/README.md) adapts Armin Ronacher's Apache-2.0 [`mitsuhiko/agent-stuff` subagent extension](https://github.com/mitsuhiko/agent-stuff/blob/d265b8ef32f896d3ef3bc6a45bd7b8e0d02150e0/extensions/subagent.ts) at `d265b8ef32f896d3ef3bc6a45bd7b8e0d02150e0`. Its full [upstream license](extensions/subagent/LICENSE.upstream) and [attribution/modification notice](extensions/subagent/NOTICE) are retained; the root MIT license is unchanged.

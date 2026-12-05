@@ -46,13 +46,4 @@ describe("prune-tests skill contract (wiring, not model adherence)", () => {
       "listed in `<available_skills>` directly; do not search for it.",
     );
   });
-
-  it("credits caldoai with the retained MIT notice", () => {
-    expect(skill).toContain(
-      "Maze's MIT-licensed [caldoai `prune-tests` skill]",
-    );
-    expect(read("skills/prune-tests/LICENSE.upstream")).toContain(
-      "Copyright (c) 2026 Maze",
-    );
-  });
 });

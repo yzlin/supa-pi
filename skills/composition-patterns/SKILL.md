@@ -5,11 +5,6 @@ description:
   target workspace when components accumulate boolean props, need flexible APIs, or benefit
   from compound components and context. Skip non-UI packages. Includes React 19
   API changes.
-license: MIT
-metadata:
-  author: vercel
-  version: '1.0.0'
-  provenance: Imported from local skill snapshot ~/.pi/agent/extensions/supa-pi/skills/composition-patterns at repo commit 8c15b71c838f4ba6d8fe3a182026b8a6523f874f.
 ---
 
 # React Composition Patterns
@@ -20,8 +15,7 @@ composing internals. These patterns make codebases easier for both humans and AI
 agents to work with as they scale.
 
 > SupaPi note: Route this only to React UI work in the package that owns the
-> component. Keep the imported structure intact so future re-vendoring stays
-> diffable.
+> component.
 
 ## When to Apply
 

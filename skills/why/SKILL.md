@@ -77,7 +77,3 @@ If the user is about to change the code, end with `## Before you change it`: Pre
 For a visual, apply the `showing-me` skill and keep each claim's tier label in the visual.
 
 **Principles:** `prove-it-works`, `attack-the-premise`, `search-first`.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `why` skill](https://github.com/cursor/plugins/tree/main/pstack) and its `epistemics.md` and `code-archaeology.md` references. Reduced to git and in-repo sources and rewritten for Pi.

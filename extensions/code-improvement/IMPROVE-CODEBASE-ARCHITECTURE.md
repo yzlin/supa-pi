@@ -1,6 +1,6 @@
 # IMPROVE CODEBASE ARCHITECTURE
 
-Run a read-only architecture review that finds deepening opportunities in the codebase. Adapt the workflow from Matt Pocock's `improve-codebase-architecture` skill for this repo.
+Run a read-only architecture review that finds deepening opportunities in the codebase.
 
 This command prompt is composed with these required support docs:
 

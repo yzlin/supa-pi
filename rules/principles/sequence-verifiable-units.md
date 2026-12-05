@@ -10,7 +10,3 @@ Order work as small units that each end in a checkable state. Do not advance unt
 - **Delivery:** stack commits in the order that proves the work: failing test, then fix; subtraction before reshape; baseline before treatment; scaffold before feature. Each commit lands on its own.
 
 Complements [prove-it-works](prove-it-works.md), which keeps each check real.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-sequence-verifiable-units`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

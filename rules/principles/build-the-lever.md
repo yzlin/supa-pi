@@ -12,7 +12,3 @@ Build the small tool that does or proves the work, instead of doing it by hand. 
 - Make the tool safe to rerun, per [Make Operations Idempotent](make-operations-idempotent.md). Commit it when the work outlives the session.
 
 Build the smallest script that does the job, never a framework, per [Laziness Protocol](laziness-protocol.md). If you cite this Principle, the change includes the script, check, or recipe file.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-build-the-lever`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

@@ -17,7 +17,3 @@ If the description could name more than one problem, first list the two or three
 Open every link with `fetch_content` and confirm it uses the term that way. Cut any citation you cannot confirm. No padding.
 
 When a term should become project vocabulary, offer the `domain-modeling` skill; do not edit `CONTEXT.md` here.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `reframe` skill](https://github.com/cursor/plugins/tree/main/pstack) at `cursor/plugins` commit `9e278fe`.

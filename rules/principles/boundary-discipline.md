@@ -12,7 +12,3 @@ Validate at system boundaries and trust internal code. Business logic lives in p
 - Keep parsing, prompt construction, and scoring as pure transforms: structured state in, value out.
 
 **Tests:** Is this data crossing a boundary right now? If not, the check is redundant. Can this be a pure function the shell calls? If yes, extract it.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-boundary-discipline`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

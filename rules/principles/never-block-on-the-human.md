@@ -11,7 +11,3 @@ The user supervises asynchronously. Never choose silently: state the choice, or 
 - When you notice a problem outside scope, note it and keep going.
 
 Explicit interview workflows (`grilling`, `/grill-me`) and a user's request to be asked are unaffected.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-never-block-on-the-human`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

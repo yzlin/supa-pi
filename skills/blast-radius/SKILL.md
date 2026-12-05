@@ -52,7 +52,3 @@ Keep turns few: every turn re-reads the whole context, so the number of turns, n
 Write it in Plain report style per the `plain-report` skill. For a visual, apply the `showing-me` skill.
 
 **Principles:** `prove-it-works`, `build-the-lever`, `attack-the-premise`.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `blast-radius` skill](https://github.com/cursor/plugins/tree/main/pstack). The `arena` fan-out is replaced with `explorer` children, and the text is rewritten for Pi.

@@ -67,7 +67,3 @@ After the lock, offer the next step and act only on the user's pick:
 **Principles:** `never-block-on-the-human`, `encode-lessons-in-structure`, `prove-it-works`.
 
 **Reply:** the current phase's output only: the restatement, one question, one example, or the Process brief.
-
-## Attribution
-
-Adapted from prompts by Lauren Tan (poteto), author of the MIT-licensed [pstack](https://github.com/cursor/plugins/tree/main/pstack). The user passed the prompts on; they have no public source we can link. Rewritten for Pi.

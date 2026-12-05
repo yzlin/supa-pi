@@ -8,7 +8,3 @@ Apply when: reporting a benchmark, eval score, metric, or before/after compariso
 - **Keep the evidence with the number:** run count, spread, and limiter.
 
 For performance work, follow the `performance-optimization` skill. Before you report any measured number, including an eval score or token count, run its benchmark checklist (`skills/performance-optimization/references/benchmark-checklist.md`). For an eval, design the runs with `skills/performance-optimization/references/eval-design.md` (preregistration, a control arm, blinding), and ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters. Distinct from [prove-it-works](prove-it-works.md), which checks that an output is real.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-explain-the-number`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

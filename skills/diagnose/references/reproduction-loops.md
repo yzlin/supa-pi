@@ -63,7 +63,3 @@ Copy `scripts/hitl-loop.template.sh` into a temporary diagnostic location and ed
 Capture only allowlisted, redacted observations—never credentials, tokens, cookies, authorization headers, or raw sensitive bodies. The resulting command and structured output form the already-run feedback loop.
 
 If even this cannot produce a red-capable loop, stop with `Diagnosis: Incomplete`. Report attempts made and request the missing environment access, redacted artifact, or separately approved instrumentation.
-
-## Attribution
-
-Adapted from Matt Pocock's MIT-licensed `diagnosing-bugs` skill, reviewed at commit `84fdeffd12f2ee307994d1eb6feb48173b6e0502`: https://github.com/mattpocock/skills/tree/84fdeffd12f2ee307994d1eb6feb48173b6e0502/skills/engineering/diagnosing-bugs.

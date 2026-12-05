@@ -26,7 +26,3 @@ For a quick ballpark the user asked for, one run is enough. Still check question
 - Give the number with its unit, the run count, the range, and the limiter: "main tokens 172k, 213k → 103k, 127k (2 runs per side), bound by main-session turns that resend about 25k each".
 - Call it inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when you could not check questions 4 and 7. Name the gap.
 - Keep a PR body to one primary number; put the runs, range, and limiter evidence in a linked file.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `benchmark-checklist` skill](https://github.com/cursor/plugins/tree/main/pstack). Rewritten for Pi, with macOS commands and agent-run measurements added.

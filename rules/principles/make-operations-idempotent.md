@@ -12,7 +12,3 @@ An operation must reach the same correct end state however many times it runs an
 - Prefer append-only records that a reader can replay over in-place edits.
 
 **The test:** run it twice; kill it at each step and run it again. If the end state "depends on what was left behind", add a reconciliation step.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-make-operations-idempotent`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

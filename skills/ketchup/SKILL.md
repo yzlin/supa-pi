@@ -32,7 +32,3 @@ Never cut or merge items to stay short; the reply grows with the number of calls
 Draw only when a picture is faster than words: how a change works, a chain of dependent steps, a before and after. Apply the `showing-me` skill to pick the view. Keep it to at most six boxes of at most eight words each. Never draw a status list or the action items, never repeat a fact the text gives, and never invent a number.
 
 **Principles:** `never-block-on-the-human`, `prove-it-works`, `guard-the-context-window`.
-
-## Attribution
-
-Adapted from Lauren Tan's MIT-licensed [pstack `ketchup` skill](https://github.com/cursor/plugins/tree/main/pstack). The `/bro` voice, `/visualize`, and PR and CI checks are replaced with Pi's session, git, Spec log, and `showing-me`; rewritten for Pi.

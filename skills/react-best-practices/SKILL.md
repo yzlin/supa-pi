@@ -1,11 +1,6 @@
 ---
 name: react-best-practices
 description: React and Next.js performance optimization guidelines from Vercel Engineering. Use for React/Next.js packages in the target workspace when writing, reviewing, or refactoring UI, data fetching, or bundle-loading code. Skip non-UI packages, and verify Next.js/Vercel-specific advice against the target runtime.
-license: MIT
-metadata:
-  author: vercel
-  version: "1.0.0"
-  provenance: Imported from local skill snapshot ~/.pi/agent/extensions/supa-pi/skills/react-best-practices at repo commit 8c15b71c838f4ba6d8fe3a182026b8a6523f874f.
 ---
 
 # Vercel React Best Practices
@@ -13,8 +8,7 @@ metadata:
 Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Contains 70 rules across 8 categories, prioritized by impact to guide automated refactoring and code generation.
 
 > SupaPi note: Apply the Next.js and Vercel-hosting guidance only when the
-> target package actually uses those runtimes. Keep edits narrow so upstream
-> refreshes stay easy to diff.
+> target package actually uses those runtimes.
 
 ## When to Apply
 

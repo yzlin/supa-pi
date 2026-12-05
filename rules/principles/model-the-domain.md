@@ -16,7 +16,3 @@ Reach for:
 When none fits, work out what the code must never allow and how data is read, then pick the structure that encodes exactly that. Do not force it: keep boring code when the current shape is clear, local, and unlikely to grow. Distrust indirection that removes no branches, duplicated rules, invalid states, or lifecycle risk.
 
 **Sign you skipped this:** a feature grows an if/else chain by one branch, or adds a second boolean that must stay in sync with the first. For vocabulary work, use the `domain-modeling` skill.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-model-the-domain`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

@@ -10,7 +10,3 @@ Remove complexity first, then build. Leave the design simpler and more capable b
 - Design for observed usage, not speculative edge cases. No validators, parsers, or guards beyond what the requirement demands.
 - Simplify prompts and skills: remove redundant instructions and excess templates.
 - When a reference has no novel content, delete it instead of leaving a stub.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-subtract-before-you-add`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

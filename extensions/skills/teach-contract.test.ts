@@ -30,8 +30,4 @@ describe("teach skill contract (wiring, not model adherence)", () => {
       "First argument `teach`: follow the `teach` skill",
     );
   });
-
-  it("credits pstack", () => {
-    expect(skill).toContain("Lauren Tan's MIT-licensed [pstack `teach` skill]");
-  });
 });

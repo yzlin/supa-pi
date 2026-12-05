@@ -45,10 +45,4 @@ describe("ketchup skill contract (wiring, not model adherence)", () => {
     );
     expect(alias.split("\n").length).toBeLessThan(16);
   });
-
-  it("credits pstack", () => {
-    expect(skill).toContain(
-      "Lauren Tan's MIT-licensed [pstack `ketchup` skill]",
-    );
-  });
 });

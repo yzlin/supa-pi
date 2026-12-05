@@ -117,14 +117,4 @@ describe("domain-modeling skill contract", () => {
       expect(skill).toContain(text);
     }
   });
-
-  it("attributes the pinned MIT source", () => {
-    const skill = readSkill();
-
-    expect(skill).toContain("Matt Pocock");
-    expect(skill).toContain("MIT");
-    expect(skill).toContain(
-      "https://github.com/mattpocock/skills/blob/84fdeffd12f2ee307994d1eb6feb48173b6e0502/skills/engineering/domain-modeling/SKILL.md",
-    );
-  });
 });

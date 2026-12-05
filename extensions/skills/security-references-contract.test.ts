@@ -212,7 +212,6 @@ describe("security selective reference contract", () => {
     );
 
     for (const retained of [
-      "origin: ECC",
       "### 1. Secrets Management",
       "const CreateUserSchema = z.object({",
       "### 4. Authentication & Authorization",

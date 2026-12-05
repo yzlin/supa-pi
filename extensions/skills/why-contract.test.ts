@@ -65,8 +65,4 @@ describe("why skill contract (wiring, not model adherence)", () => {
       "load the `why` skill and follow it as canonical",
     );
   });
-
-  it("credits pstack", () => {
-    expect(skill).toContain("Lauren Tan's MIT-licensed [pstack `why` skill]");
-  });
 });

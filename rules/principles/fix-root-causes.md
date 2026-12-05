@@ -16,7 +16,3 @@ Fix the fault, not the place where it surfaced. The symptom is where a wrong sta
 - If the deciding fact took a deep dig, propose the cheap always-on signal that would have shown it at first look.
 
 When two fixes on the same premise fail, stop and apply [attack-the-premise](attack-the-premise.md).
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-fix-root-causes`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

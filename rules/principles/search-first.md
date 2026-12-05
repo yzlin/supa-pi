@@ -20,7 +20,3 @@ Test each candidate against the actual requirements, including safety, correctne
 | Nothing suitable | **Build**, informed by what you found |
 
 Avoid: jumping to code, ignoring MCP, over-wrapping a library, and installing a large package for one small feature.
-
----
-
-Origin: the ECC `search-first` skill, rewritten for Pi.

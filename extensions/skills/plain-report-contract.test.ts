@@ -90,21 +90,4 @@ describe("plain-report skill contract", () => {
       "State what changed, the validation run, and what remains.",
     );
   });
-
-  it("attributes the oversight idea and identifies the paraphrased source", () => {
-    const skill = readSkill();
-
-    expect(skill).toContain(
-      "Andrej Karpathy's 2026-10-02 post on understanding LLM outputs.",
-    );
-    expect(skill).toContain(
-      "ASD-STE100 is the ASD Simplified Technical English specification.",
-    );
-    expect(skill).toContain(
-      "These rules are a paraphrased subset, not spec text.",
-    );
-    expect(skill).toContain(
-      "No specification text or dictionary is copied here.",
-    );
-  });
 });

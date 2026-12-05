@@ -12,7 +12,3 @@ Verify output by checking the real thing directly. Do not infer from proxies, se
 - When a check passes too easily, suspect the check.
 - Prefer a deterministic script that re-runs the comparison over a one-time look. Keep its output where the user can re-run it.
 - Report a check you could not run as not verified, never as passing.
-
----
-
-Adapted from Lauren Tan's MIT-licensed [pstack `principle-prove-it-works`](https://github.com/cursor/plugins/tree/main/pstack); see `LICENSE.upstream`. Rewritten for Pi.

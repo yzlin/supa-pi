@@ -1,7 +1,6 @@
 ---
 name: showing-me
 description: Use when the user explicitly asks for show-me, a visual explanation, a diagram, or a code-shape sketch, or when a Playbook step calls it; choose the smallest useful visual.
-origin: HumanLayer show-me, adapted
 ---
 
 # Show Me

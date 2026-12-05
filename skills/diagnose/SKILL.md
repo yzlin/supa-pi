@@ -11,8 +11,6 @@ Use this heavy protocol only after a `/diagnose` invocation or an explicit reque
 
 Diagnose first. A plain `/diagnose` invocation or diagnosis-only request asks for diagnosis, not a fix. An explicit diagnosis-and-fix request does not reduce the causal-proof standard. A bare “fix it” request, general autonomy, or probe authorization alone never authorizes a fix. An ordinary fix request means one lacking an explicit request to use Diagnose for both diagnosis and fix.
 
-Adapted for Pi from Matt Pocock's earlier `diagnose` skill (MIT), pinned before its rename at commit `694fa30311e02c2639942308513555e61ee84a6f`: https://github.com/mattpocock/skills/blob/694fa30311e02c2639942308513555e61ee84a6f/skills/engineering/diagnose/SKILL.md. Its current successor, `diagnosing-bugs`, was reviewed at commit `84fdeffd12f2ee307994d1eb6feb48173b6e0502`: https://github.com/mattpocock/skills/tree/84fdeffd12f2ee307994d1eb6feb48173b6e0502/skills/engineering/diagnosing-bugs. Also adapted from LegendApp's `diagnose` skill (MIT), source reviewed at commit `5a4be517989496d0bc59520a93976360dd1bff51`: https://github.com/LegendApp/legend-skills/tree/main/diagnose.
-
 ## Non-negotiable contract
 
 - Evidence precedes remedies. Do not edit production behavior while diagnosing.

@@ -1,7 +1,6 @@
 ---
 name: web-browser
 description: "Use for agent-driven interactive web E2E work and ordinary web issue diagnosis or debugging, including requests outside `/diagnose`: automate and interact with web pages through Chrome or Chromium using the Chrome DevTools Protocol (CDP) to navigate, click, fill forms, inspect content, take screenshots, and debug console or network activity. Prefer headless Chrome unless visible browser interaction is required."
-license: Stolen from Mario
 ---
 
 # Web Browser Skill
