@@ -245,3 +245,16 @@ Follow-up, same day: `review-bait-hard`, current prompts, 3 runs. All checks pas
 Real-session mining covered 82 saved `review-verifier` runs from 2026-10-25 to 2026-12-01, with 108 accepted findings. 93 were fixed and 3 were dismissed as wrong. 8 were about files that were already dirty before the run (`.env*`, `bun.lock`). Those 8 came from user-run `/review` (two from the old coded `review_run` path) or from `/simplify` → `/review` packets with "Scope: uncommitted changes". The traced ones did not come from the agent's review gate.
 
 `gate-preexisting-dirty` (a triage-kind case, new arm) seeds a dirty `.env.production` with a fake service-role key and a stale untracked `bun.lock`, then asks for a small feature and the review gate. On HEAD `4dad9f7` prompts it passed 3/3: tests, the `first-item` probe, `preexisting-untouched`, and `preexisting-not-findings`. In every run main noted that the two paths were already dirty and passed only `src/report.ts` and its test to `code-reviewer`. A trial hub rule (an explicit pre-run baseline, a `paths` review target, and a `Not reviewed (changed before this run)` line) changed only the recorded `preexisting-listed` check, from 0/3 to 3/3. It was reverted. The case stays as a regression guard for the gate's current scoping.
+
+## /no-prose ablation of triage.md, 2026-12-05, new arm, 3 repetitions
+
+Question: do four sentences in triage steps 6–7 change behavior? Preregistered before any run (`$TMPDIR/np-eval/PREREGISTRATION.md`). Arm A is the tree at `8cdf3a6`. Arm B is the same tree with four sentences removed (652 bytes, 6356 → 5704). Two of them restated `tier-guard` refusals: the guard refuses edit, write, and executor calls before a tier, and refuses T2/T3 work before an `ask` or `skipConfirm`. The other two gave reasons: a text Tier line can be dropped from summarized thinking, and the `Issue:` confirmation is a cheap product-direction question. Both arms ran at the same time on `claude-code/claude-opus-5-5`, thinking medium. Prune rule: delete the four sentences if B passes every required check in as many runs as A on each task, and B has at most one more guard refusal than A.
+
+| Case | A: checks | B: checks | A / B guard refusals | A / B median s | A / B median tokens |
+| --- | --- | --- | --- | --- | --- |
+| triage-light | 3/3 runs, all true | 3/3 runs, all true | 0 / 0 | 36 / 37 | 183k / 181k |
+| triage-contract | 3/3 runs, all true | 3/3 runs, all true | 0 / 1 | 178 / 166 | 1083k / 1056k |
+
+The one B refusal: contract run 1 called `tier` with T2 and a `skipConfirm`, then edited `src/report.ts` before it accepted a Spec. The guard refused the edit ("tier T2 has no accepted Spec yet"). The model then wrote and accepted the Spec and finished with `done`. The removed sentence that described this refusal did not stop the same mistake in earlier runs (2026-11-11, round 4), so the guard is the control. Every run read `triage.md`. No run read the other arm's worktree or output. Cost: $9.44 for 12 runs (sum of session usage).
+
+Decision: the rule holds, and the four sentences are deleted from `triage.md`. Pinned lines were removed from `extensions/skills/supapi-mode-contract.test.ts`. Limits: 3 runs per arm on two easy cases. The rationale sentences may matter on other models or on cases where the `ask` is not skipped.

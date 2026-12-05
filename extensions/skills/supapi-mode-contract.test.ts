@@ -71,7 +71,6 @@ describe("supapi-mode hub contract (not model adherence)", () => {
       "6. Before the first edit, call the `tier` tool with the tier and the hard trigger or soft signals that set it.",
       "Call it right after sizing, before any tool call that writes, including a Spec",
       "a tier declared after work started does not count",
-      "Use the tool, not a text line: some models return prose written between tool calls as a summarized thinking block",
       "7. Dispatch:",
       "Confirm before T2 or T3 work: show the `Issue:` line and confirm it with one `ask`",
       "8. Escalate when a T1 run hits a hard trigger.",
@@ -84,9 +83,7 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     for (const rule of [
       "which can differ from the literal request or the thread it came from",
       "On a correction, restate, then re-pick the kind and re-size from step 3.",
-      "This is the product-direction question that `never-block-on-the-human` allows",
       "Skip the `ask` when the user said not to ask or no live user is present, and pass that reason as `skipConfirm` on the `tier` call.",
-      "The `tier-guard` extension refuses work, Spec writes included, after a first T2 or T3 tier until that `ask` or `skipConfirm`",
       "When you skip it, or the `ask` returns cancelled, proceed on the stated line and say it was not confirmed.",
       "A step 8 escalation does not ask again.",
       "T0 and T1 state the line and keep going.",
