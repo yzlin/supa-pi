@@ -1,6 +1,6 @@
 ---
-description: Model-check a flow with TLA+ and draw it as a statechart
-argument-hint: "[flow or spec to check]"
+description: Model-check a flow with TLA+, or check a Lean 4 proof, and draw it in Mermaid
+argument-hint: "[flow, spec, or Lean theorem to check]"
 ---
 
 Read `~/.pi/agent/skills/statechart/SKILL.md` and follow it as canonical for this explicit command.
