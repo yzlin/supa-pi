@@ -124,6 +124,8 @@ describe("report-only review contract (wiring, not model adherence)", () => {
       "take-over",
       "grill-me",
       "show-me",
+      "no-prose",
+      "reframe",
     ]) {
       const alias = read(`prompts/${file}.md`);
       expect(alias).toContain(
