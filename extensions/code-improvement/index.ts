@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
@@ -17,7 +14,6 @@ import {
 } from "../shared/review-targets";
 import { classifySimplifyScopePaths } from "./simplify-scope";
 
-const EXTENSION_DIR = dirname(new URL(import.meta.url).pathname);
 const LARGE_SCOPE_FILE_COUNT = 20;
 const SIMPLIFY_USAGE =
   "Usage: /simplify [uncommitted|branch <base>|commit <sha>|pr <ref>|folder <paths>] [--extra <guidance>] [--yes]";
@@ -33,23 +29,10 @@ const PR_CHECKOUT_BLOCKED_BY_PENDING_CHANGES_MESSAGE =
 const SIMPLIFY_INVOCATION_PREAMBLE =
   "Use the `simplify` skill behavior as canonical.\n\nSimplify invocation packet:";
 
-function readPrompt(fileName: string): string {
-  return readFileSync(join(EXTENSION_DIR, fileName), "utf8").trim();
-}
-
 function createGitExec(pi: ExtensionAPI): GitExec {
   return (args) =>
     pi.exec("git", args) as Promise<{ stdout: string; code: number }>;
 }
-
-const IMPROVE_CODEBASE_ARCHITECTURE_PROMPT = [
-  "IMPROVE-CODEBASE-ARCHITECTURE.md",
-  "LANGUAGE.md",
-  "DEEPENING.md",
-  "INTERFACE-DESIGN.md",
-]
-  .map(readPrompt)
-  .join("\n\n");
 
 interface ParsedSimplifyArgs {
   target: ReviewTarget | { type: "pr"; ref: string } | null;
@@ -152,17 +135,6 @@ export function buildScopedSimplifyCommandMessage(options: {
   const unsupportedChangedFiles = options.unsupportedChangedFiles ?? [];
 
   return `${SIMPLIFY_INVOCATION_PREAMBLE}\n- Scope: ${options.targetLabel}\n- Editable files (${options.allowlist.length}):\n${formatFileList(options.allowlist)}\n- Ignored lockfiles (read-only, ${ignoredLockfiles.length}):\n${formatOptionalFileList(ignoredLockfiles)}\n- Unsupported changed files (${unsupportedChangedFiles.length}):\n${formatOptionalFileList(unsupportedChangedFiles)}${extra}${staleCheck}`;
-}
-
-export function buildImproveCodebaseArchitectureCommandMessage(
-  args: string,
-): string {
-  const scope = args.trim();
-  const scopeInstruction = scope
-    ? `Scope instruction: ${scope}`
-    : "Scope instruction: No explicit scope provided. Start broad, then narrow based on explorer findings.";
-
-  return `${IMPROVE_CODEBASE_ARCHITECTURE_PROMPT}\n\n${scopeInstruction}`;
 }
 
 async function hasPendingChanges(pi: ExtensionAPI): Promise<boolean> {
@@ -454,27 +426,6 @@ export default function codeImprovementExtension(pi: ExtensionAPI): void {
           parsed.yes,
         );
       }
-    },
-  });
-
-  pi.registerCommand("improve-codebase-architecture", {
-    description:
-      "Read-only architecture review with deepening candidates: /improve-codebase-architecture [scope]",
-    handler: async (args, ctx) => {
-      const message = buildImproveCodebaseArchitectureCommandMessage(
-        args ?? "",
-      );
-
-      if (ctx.isIdle()) {
-        pi.sendUserMessage(message);
-        return;
-      }
-
-      pi.sendUserMessage(message, { deliverAs: "followUp" });
-      ctx.ui.notify(
-        "Queued /improve-codebase-architecture as a follow-up",
-        "info",
-      );
     },
   });
 }

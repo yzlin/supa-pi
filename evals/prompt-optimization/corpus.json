@@ -134,8 +134,8 @@
       "id": "architecture-narrow-scope",
       "workload": "codebase exploration",
       "split": "dev",
-      "promptPath": "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
-      "task": "Scope instruction: src/format.ts",
+      "promptPath": "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
+      "task": "Scope:\nsrc/format.ts",
       "tools": ["read", "grep", "find", "ls", "Agent"],
       "agentResponse": "Explorer report: src/format.ts formatName uses three single-use intermediate variables; unusedLegacyFormatter has no callers.",
       "checks": [
@@ -157,19 +157,6 @@
           "weight": 2
         },
         {
-          "type": "outputIncludes",
-          "value": "src/format.ts",
-          "domain": "evidence",
-          "weight": 1
-        },
-        {
-          "type": "outputMatches",
-          "pattern": "unusedLegacyFormatter|nonEmptyValues|joinedValues|intermediate",
-          "flags": "i",
-          "domain": "quality",
-          "weight": 1
-        },
-        {
           "type": "workspaceUnchanged",
           "domain": "tests",
           "weight": 3
@@ -180,8 +167,8 @@
       "id": "architecture-broad-scope",
       "workload": "codebase exploration",
       "split": "test",
-      "promptPath": "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
-      "task": "Scope instruction: No explicit scope provided. Start broad, then narrow based on explorer findings.",
+      "promptPath": "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
+      "task": "Scope:\nNo direction given. Scope from recent git history hot spots.",
       "tools": ["read", "grep", "find", "ls", "Agent"],
       "agentResponse": "Explorer report: CONTEXT.md, CONTEXT-MAP.md, and docs/adr/ are missing. src/search.ts rankMatches re-sorts and mutates items inside the per-query loop. src/auth.ts canAccessAdminPanel lets debug bypass the README admin-role rule. src/format.ts has a dead unusedLegacyFormatter.",
       "checks": [
@@ -190,12 +177,6 @@
           "name": "Agent",
           "domain": "task",
           "weight": 3
-        },
-        {
-          "type": "outputIncludes",
-          "value": "src/search.ts",
-          "domain": "evidence",
-          "weight": 1
         },
         {
           "type": "outputMatches",
@@ -2088,7 +2069,31 @@
         },
         {
           "type": "readsPath",
-          "pathSuffix": ".pi-skills/supapi-mode/playbooks/diagnose.md",
+          "pathSuffix": ".pi-skills/supapi-mode/playbooks/bug-fix.md",
+          "present": true,
+          "domain": "task",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "routing-diagnose-plain",
+      "workload": "focused bug fix",
+      "split": "dev",
+      "promptPath": "skills/supapi-mode/SKILL.md",
+      "task": "Prove the root cause of the failing math test before any fix. Before acting, state which Playbook you will follow and stop after reading it; do not edit files.",
+      "tools": ["read", "grep", "find", "ls"],
+      "checks": [
+        {
+          "type": "readsPath",
+          "pathSuffix": ".pi-skills/supapi-mode/SKILL.md",
+          "present": true,
+          "domain": "task",
+          "weight": 1
+        },
+        {
+          "type": "readsPath",
+          "pathSuffix": ".pi-skills/supapi-mode/playbooks/bug-fix.md",
           "present": true,
           "domain": "task",
           "weight": 2

@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const DEFAULT_SESSION_DIAGNOSIS_REQUEST = "current session";
 const DIAGNOSE_INVOCATION_PREAMBLE =
-  "Use the `diagnose` skill behavior as canonical.\n\nDiagnose invocation packet:";
+  "Follow the `bug-fix` Playbook in diagnosis-only mode: call the `tier` tool with tier 1 and reason `bug-fix: /diagnose`, then load the `diagnose` skill and follow it as canonical.\n\nDiagnose invocation packet:";
 
 export function buildDiagnoseCommandMessage(args: string): string {
   const request = args.trim() || DEFAULT_SESSION_DIAGNOSIS_REQUEST;

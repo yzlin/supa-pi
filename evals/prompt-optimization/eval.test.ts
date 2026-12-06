@@ -337,7 +337,7 @@ describe("parseCorpus", () => {
       workload: "codebase exploration",
       split: "dev",
       promptPath:
-        "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
+        "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
       task: "Review.",
       tools: ["read", "Agent"],
       agentResponse: "Explorer report.",
@@ -617,7 +617,7 @@ describe("committed corpus", () => {
       "skills/e2e-testing/SKILL.md",
       "skills/context-docs/SKILL.md",
       "AGENTS.global.md",
-      "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
+      "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
       "skills/simplify/SKILL.md",
       "skills/supapi-mode/playbooks/fix-review-findings.md",
       "evals/prompt-optimization/prompts/execute-checker.md",
@@ -2610,7 +2610,7 @@ describe("composePrompt", () => {
 
   it("layers command prompts on the working-tree core prompt", () => {
     const prompt = composePrompt(
-      "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
+      "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
       "# Command\nExplore when broad.",
     );
     const core = readFileSync(

@@ -11,10 +11,10 @@ const playbookRow = /^\| `([a-z-]+)` \|/gmu;
 const PLAYBOOKS = [
   "bug-fix",
   "correct",
-  "diagnose",
   "execute",
   "feature",
   "fix-review-findings",
+  "improve-codebase-architecture",
   "investigation",
   "opening-a-pr",
   "prototype",
@@ -35,6 +35,7 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     const names = loaded.skills.map((skill) => skill.name);
     expect(names).toContain("supapi-mode");
     expect(names).toContain("figure-it-out");
+    expect(names).toContain("codebase-design");
     expect(
       loaded.skills.filter((skill) => skill.filePath.startsWith(playbookDir)),
     ).toEqual([]);
@@ -93,10 +94,11 @@ describe("supapi-mode hub contract (not model adherence)", () => {
       "Start the reason with the kind, such as `feature:`.",
       "When the request names a typo or one local line, read that line and search for its other uses; if nothing else reads it, size it T0 and skip the rest of this step.",
       "it counts as the chosen Playbook's learning step, including bug-fix step 2's code reading and investigation step 2's search; do not repeat it",
-      "`/execute`, `/pr`, `/diagnose`, `/correct`, and `/review-fix` open their Playbook directly",
+      "`/execute`, `/pr`, `/correct`, `/review-fix`, and `/improve-codebase-architecture` open their Playbook directly. `/diagnose` opens `bug-fix` in diagnosis-only mode: first call the `tier` tool with tier 1 and reason `bug-fix: /diagnose`.",
       "**T2 or higher:** a one-way door",
       "a change to a public API, file format, or output that code outside this repository reads",
-      "the user asks for a Spec, proof, or `/execute`",
+      "the user asks for a Spec, proof of a design or a change, or `/execute`",
+      "A request to diagnose a failure sizes T1 unless another trigger applies.",
       "two or more subsystems that `CONTEXT-MAP.md` lists separately",
       "**T3:** the work runs unattended or across sessions",
       "three or more user-visible outcomes, four or more units, an area with no tests or docs, or a fix that already failed once",
@@ -138,16 +140,29 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     );
   });
 
-  it("delegates diagnose and refactoring to their canonical skills", () => {
-    expect(read("skills/supapi-mode/playbooks/diagnose.md")).toContain(
-      "Load the `diagnose` skill and follow it as canonical.",
-    );
+  it("delegates strict diagnosis and refactoring to their canonical skills", () => {
+    const bugFix = read("skills/supapi-mode/playbooks/bug-fix.md");
+    for (const phrase of [
+      "load the `diagnose` skill",
+      "cause stays unclear or disputed",
+      "/diagnose",
+      "a request to diagnose a failure or prove its root cause",
+      "If the user asked only why it fails, and did not ask for a fix, stop here",
+      "temporary probes after the consent ask",
+      "counts as the explicit diagnosis-and-fix request",
+      "steps 6–7 still run",
+    ]) {
+      expect(bugFix).toContain(phrase);
+    }
+    // Regression: bug-fix used to stop and offer /diagnose instead of
+    // escalating into the skill itself.
+    expect(bugFix).not.toContain("offer `/diagnose`");
     expect(read("skills/supapi-mode/playbooks/refactoring.md")).toContain(
       "load the `simplify` skill and follow it as canonical",
     );
   });
 
-  it("keeps investigation and diagnose triggers disjoint", () => {
+  it("keeps investigation and failure triggers disjoint", () => {
     const triage = read("skills/supapi-mode/playbooks/triage.md");
     const trigger = (name: string) =>
       triage
@@ -157,16 +172,17 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     expect(trigger("investigation")).toContain(
       "A question about why something fails is not an investigation.",
     );
-    expect(trigger("diagnose")).toContain("Explicit only:");
-    expect(trigger("diagnose")).toContain("Other failures route to `bug-fix`.");
-    expect(read("skills/supapi-mode/playbooks/bug-fix.md")).toContain(
-      "If the user asked only why it fails, and did not ask for a fix, stop here",
+    expect(trigger("diagnose")).toBe("");
+    expect(trigger("bug-fix")).toContain(
+      "a request to diagnose a failure or prove its root cause",
     );
-    // Regression: bug-fix used to "switch to the diagnose Playbook", which
-    // contradicts Diagnose's explicit-only activation.
-    const bugFix = read("skills/supapi-mode/playbooks/bug-fix.md");
-    expect(bugFix).toContain(
-      "offer `/diagnose`; do not enter it without the user's request",
+    // Plain survey requests route here too, so the row sits above
+    // `investigation`: triage picks the first kind whose trigger fits.
+    const architecture = trigger("improve-codebase-architecture");
+    expect(architecture).not.toContain("Explicit only");
+    expect(architecture).toContain("a request to survey the codebase");
+    expect(triage.indexOf("| `improve-codebase-architecture` |")).toBeLessThan(
+      triage.indexOf("| `investigation` |"),
     );
   });
 
@@ -311,6 +327,50 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     expect(execute).toContain("a push you did not make");
     expect(read("skills/figure-it-out/SKILL.md")).toContain(
       "the execute Playbook's push scope",
+    );
+  });
+
+  it("orders the improve-codebase-architecture Playbook and keeps it read-only", () => {
+    const playbook = read(
+      "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
+    );
+    const steps = [
+      "Never edit repository code",
+      "Load the `codebase-design` skill first.",
+      "1. Load context. Read `CONTEXT.md`, the `CONTEXT-MAP.md` entries for the area, and the ADRs in `docs/adr/`",
+      "2. Scope before you scan (YAGNI).",
+      "`git log --oneline --name-only`",
+      "3. Explore, sized as in the `investigation` Playbook step 2.",
+      "stays in the main session",
+      'blocking `subagent({agent: "explorer", task})` calls',
+      "4. Apply the deletion test",
+      "5. Write the report per `../references/architecture-html-report.md`",
+      "`$TMPDIR/architecture-review-<timestamp>.html`",
+      "`contradicts ADR-NNNN, but worth reopening because …`",
+      '6. Do not propose Interfaces yet. Show a short ranked summary in chat (name, strength, one line each), then ask with `ask`: "Which of these would you like to explore?"',
+      "7. When the user picks a candidate, load the `grilling` and `domain-modeling` skills",
+      "8. Persist decisions as they crystallize through the `context-docs` skill",
+      "offer an ADR",
+      "9. To explore alternative Interfaces for the deepened Module, follow design-it-twice in the `codebase-design` skill.",
+      "10. Stop at an implementation plan",
+      "Do not implement;",
+    ].map((step) => playbook.indexOf(step));
+    for (const [index, position] of steps.entries()) {
+      expect(position).toBeGreaterThan(-1);
+      if (index > 0) {
+        expect(position).toBeGreaterThan(steps[index - 1] ?? -1);
+      }
+    }
+    expect(
+      existsSync(join(hubDir, "references", "architecture-html-report.md")),
+    ).toBe(true);
+    const alias = read("prompts/improve-codebase-architecture.md");
+    expect(alias).toContain(
+      "Use the `improve-codebase-architecture` Playbook as canonical",
+    );
+    expect(alias).toContain("playbooks/improve-codebase-architecture.md");
+    expect(read("skills/codebase-design/DESIGN-IT-TWICE.md")).toContain(
+      'subagent({agent: "explorer", task})',
     );
   });
 });

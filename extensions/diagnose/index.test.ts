@@ -32,7 +32,7 @@ interface SentUserMessage {
 }
 
 const DIAGNOSE_INVOCATION_PREAMBLE =
-  "Use the `diagnose` skill behavior as canonical.\n\nDiagnose invocation packet:";
+  "Follow the `bug-fix` Playbook in diagnosis-only mode: call the `tier` tool with tier 1 and reason `bug-fix: /diagnose`, then load the `diagnose` skill and follow it as canonical.\n\nDiagnose invocation packet:";
 const HITL_LOOP_SCRIPT = join(
   import.meta.dir,
   "..",
@@ -427,7 +427,7 @@ describe("diagnose command", () => {
       "A materially out-of-scope remedy requires a new proposal and the same approval gate.",
     );
     expect(skill).toContain(
-      "After authorization through either the explicit diagnosis-and-fix request or `Approve scoped fix`:",
+      "After authorization through the explicit diagnosis-and-fix request (including an escalated `bug-fix` fix request) or `Approve scoped fix`:",
     );
     expect(skill).toContain("Approve scoped fix");
     expect(skill).toContain("Stop and clean probes");
@@ -482,7 +482,7 @@ describe("diagnose command", () => {
     }
   });
 
-  it("locks explicit-only activation and invocation-scoped probe authorization", () => {
+  it("locks bug-fix routes and route-scoped probe consent", () => {
     const skill = readRepoFile("skills", "diagnose", "SKILL.md");
     const instrumentation = readRepoFile(
       "skills",
@@ -491,15 +491,27 @@ describe("diagnose command", () => {
       "instrumentation.md",
     );
 
-    expect(skill).toContain(
-      "Do not activate it for an ordinary bug report, debugging request, or fix request.",
+    expect(skill).not.toContain("Activation (explicit only)");
+    expect(skill).not.toContain(
+      "Do not activate it for an ordinary bug report",
     );
     expect(skill).toContain(
-      "do not ask a second consent question for those probes",
+      "The `bug-fix` Playbook loads this protocol on three routes",
+    );
+    expect(skill).toContain(
+      "On `/diagnose`, the invocation itself authorizes reversible, behavior-neutral temporary probes within the requested diagnosis scope; do not ask a second consent question for those probes.",
+    );
+    expect(skill).toContain("ask once before the first probe");
+    expect(skill).toContain("a declined ask means no probes");
+    expect(skill).toContain(
+      "An escalated `bug-fix` request to fix the bug counts as the explicit diagnosis-and-fix request.",
     );
     expect(skill).toContain("Separate user approval remains mandatory");
     expect(instrumentation).toContain(
-      "An explicit Diagnose invocation already authorizes reversible, behavior-neutral temporary probes",
+      "A `/diagnose` invocation already authorizes reversible, behavior-neutral temporary probes",
+    );
+    expect(instrumentation).toContain(
+      "other routes ask once before the first probe",
     );
     expect(instrumentation).not.toContain("Before requesting scoped consent");
   });

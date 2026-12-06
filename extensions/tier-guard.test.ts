@@ -277,14 +277,34 @@ describe("tier guard", () => {
   });
 
   it("turns off after a non-build Playbook is read", () => {
-    const entries = [
-      user(),
-      readTriage(),
-      call("read", {
-        path: "/wt/skills/supapi-mode/playbooks/investigation.md",
-      }),
-    ];
-    expect(refuse(entries)).toBeNull();
+    for (const name of ["investigation", "improve-codebase-architecture"]) {
+      const entries = [
+        user(),
+        readTriage(),
+        call("read", {
+          path: `/wt/skills/supapi-mode/playbooks/${name}.md`,
+        }),
+      ];
+      expect(refuse(entries)).toBeNull();
+    }
+  });
+
+  it("treats /diagnose as bug-fix: probes need the tier-1 call", () => {
+    const base = [user(), readTriage()];
+    // diagnose.md is no longer a non-build Playbook, so reading it opens nothing.
+    expect(
+      refuse([
+        ...base,
+        call("read", { path: "/wt/skills/supapi-mode/playbooks/diagnose.md" }),
+      ]),
+    ).toContain("no Tier line yet");
+    expect(
+      refuse([
+        ...base,
+        call("read", { path: "/wt/skills/supapi-mode/playbooks/bug-fix.md" }),
+        tierCall(1, "bug-fix: /diagnose"),
+      ]),
+    ).toBeNull();
   });
 
   it("arms only on a read of triage.md, not a grep or edit of it", () => {

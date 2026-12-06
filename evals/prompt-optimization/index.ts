@@ -32,7 +32,7 @@ export const ROUTING_SKILL_ROOT = ".pi-skills/supapi-mode";
 // Command prompts reach the main session on top of the core prompt; only the
 // command file varies between arms.
 const COMMAND_PROMPT_PATHS = new Set([
-  "extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md",
+  "skills/supapi-mode/playbooks/improve-codebase-architecture.md",
   "skills/simplify/SKILL.md",
   "skills/supapi-mode/playbooks/fix-review-findings.md",
   "evals/prompt-optimization/prompts/execute-checker.md",

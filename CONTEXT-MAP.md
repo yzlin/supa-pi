@@ -24,7 +24,7 @@
 - `docs/context/subsystems.md` — read before changing a subsystem named in its headings (oversight output, Sift, PR workflow, model profiles, codemode, tool rendering, retro, subagents, Spec workflow, local context overlay, Claude provider, statechart, formal verification skills, Playbooks, skill CLI); holds the implemented directions moved out of `CONTEXT.md`.
 - `docs/context/extension-registration.md` — read before changing `package.json -> pi.extensions`, documenting active Extensions, or reasoning about disabled Extension code.
 - `docs/context/ask.md` — read before changing the active Ask Extension, its public `ask` tool or `/ask-stats` command, schema/result shape, keyboard behavior, validation, or rpiv-divergence documentation.
-- `docs/context/code-improvement.md` — read before changing `/simplify`, `/improve-codebase-architecture`, or code-improvement prompt files.
+- `docs/context/code-improvement.md` — read before changing `/simplify` or code-improvement prompt files.
 - `docs/context/model-routing.md` — read before checking or documenting current repository model defaults for setup, agents, review, evals, or Fast Mode; live settings and overrides may differ.
 - `docs/context/enforced-rules.md` — read before running `/correct`, adding or weakening a contract test or tool refusal, or when a user corrects the same agent mistake twice.
 - `docs/context/gpt-5.6-harness-optimization.md` — read before interpreting historical GPT-5.6 reasoning, service-tier, prompt, caching, tool-surface, or eval evidence.
@@ -41,9 +41,9 @@
 - `extensions/sift/README.md` — read before changing Sift, `sift_files`, `/sift`, TypeSafe authentication/consent, data-transfer limits, or its security boundary.
 - `extensions/caveman/README.md` — read before changing `/caveman`, caveman-mode persistence, or generic extension status behavior.
 - `extensions/fast/README.md` and `docs/context/extension-registration.md` — read before changing `/fast`, `--fast`, Fast Mode persistence, provider payload patching, model `fastMode: true` metadata, or Fast Mode status rendering.
-- `docs/context/code-improvement.md` — read before changing `/simplify` behavior, scoped simplify boundaries, or `/improve-codebase-architecture` explorer delegation.
-- `extensions/diagnose/README.md` and `skills/diagnose/SKILL.md` — read before changing `/diagnose`, its evidence-first diagnosis contract, temporary probe consent, or the explicit post-Proven fix gate.
-- `extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md` — read before changing `/improve-codebase-architecture` architecture review behavior.
+- `docs/context/code-improvement.md` — read before changing `/simplify` behavior or scoped simplify boundaries.
+- `skills/supapi-mode/playbooks/bug-fix.md`, `skills/diagnose/SKILL.md`, and `extensions/diagnose/README.md` — read before changing `/diagnose`, when `bug-fix` escalates into strict diagnosis, temporary probe consent, or the post-Proven fix gate.
+- `skills/supapi-mode/playbooks/improve-codebase-architecture.md`, `skills/supapi-mode/references/architecture-html-report.md`, `skills/codebase-design/`, and `prompts/improve-codebase-architecture.md` — read before changing `/improve-codebase-architecture`, its HTML report, explorer delegation, or the deep-Module vocabulary.
 - `skills/context-docs/SKILL.md` and `extensions/context-docs/README.md` — read before changing `/context-setup`, `/context-note`, `/adr`, or `/context-review`; the skill canonically owns shared and command-specific behavior while the extension supplies the runtime envelope.
 - `skills/plain-report/SKILL.md` — read before changing Final report style, reviewer `why`/`change` prose rules, the telegraph-versus-Plain-report split, or surfaces that reference `plain-report`.
 - `evals/plain-report/README.md` — read before changing the offline Plain report calibration linter, its rules, or its fixtures.

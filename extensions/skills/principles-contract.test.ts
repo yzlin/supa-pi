@@ -57,7 +57,7 @@ describe("principles contract (wiring, not model adherence)", () => {
       const line = text.match(/^\*\*Principles:\*\* (.+)$/mu)?.[1];
       expect(line).toBeDefined();
       const cited = Array.from(line!.matchAll(/`([a-z-]+)`/gu), (m) => m[1]);
-      for (const name of cited.filter((n) => n !== "diagnose")) {
+      for (const name of cited) {
         expect(PRINCIPLES).toContain(name);
       }
     }

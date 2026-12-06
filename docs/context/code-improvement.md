@@ -1,12 +1,12 @@
 ---
 summary: "Behavior and safety boundaries for scoped code-improvement commands."
 read_when:
-  - "Changing /simplify, /improve-codebase-architecture, scope parsing, consent gates, or code-improvement prompts."
+  - "Changing /simplify, scope parsing, consent gates, or code-improvement prompts."
 ---
 
 # Code-improvement extension
 
-Read when changing `/simplify`, `/improve-codebase-architecture`, or code-improvement prompt files.
+Read when changing `/simplify` or code-improvement prompt files. `/improve-codebase-architecture` moved to the `improve-codebase-architecture` Playbook on 2026-12-06; see `docs/context/subsystems.md` "Playbook architecture".
 
 ## `/simplify` behavior
 
@@ -44,8 +44,4 @@ Scoped runs build a three-section file contract:
 
 With no arguments, UI sessions prompt for a scope using a smart default. No-UI sessions keep the legacy behavior: simplify recent feature implementation or recently modified code.
 
-## `/improve-codebase-architecture` behavior
-
-The read-only architecture review keeps its existing candidate report contract. Complexity findings must name an exact location, the unnecessary mechanism to cut, its replacement or `none`, and evidence/verification that required contracts remain supported; safety findings remain in scope.
-
-Architecture exploration delegates to blocking `subagent({agent: "explorer", task})` only for broad scope (no scope instruction, or several unfamiliar Modules), passing self-contained scope, durable context paths, and read-only evidence requirements; main awaits every report, verifies specific findings, and synthesizes candidates. If delegation is unavailable for a broad scope, report the blocker and stop. Narrow scopes are explored directly in the main session; a live A/B (`architecture-narrow-scope`/`architecture-broad-scope`, 2026-10-29, claude-opus-5-5, 2 repetitions) moved narrow runs from 0/2 to 2/2 pass with broad delegation unchanged. Interface alternatives require human candidate selection or an explicit request; parallel generic children receive self-contained read-only briefs. This command does not authorize implementation, execution-ledger assignments, or goal-state changes. `skills/simplify/SKILL.md` is canonical for `/simplify`.
+`skills/simplify/SKILL.md` is canonical for `/simplify`.

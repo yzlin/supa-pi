@@ -42,7 +42,7 @@ The committed corpus covers explanation, focused fixes, multi-file implementatio
 
 A case may set `history`: user and assistant text turns, alternating and ending with assistant. The runner inserts them before the task and attributes assistant turns to the evaluated model.
 
-Command-prompt cases (`extensions/code-improvement/IMPROVE-CODEBASE-ARCHITECTURE.md`) compose the eval base, the working-tree core prompt, and the varied command prompt. Only the command prompt differs between arms.
+Command-prompt cases (`skills/supapi-mode/playbooks/improve-codebase-architecture.md`) compose the eval base, the working-tree core prompt, and the varied command prompt. Only the command prompt differs between arms. The two `architecture-*` cases moved from the retired extension command on 2026-12-06; they keep only the delegation and workspace-unchanged checks, because the Playbook puts candidates in an HTML report. Their scores are not comparable with runs from before that date.
 
 Cases that enable the stub `Agent` tool may set `agentResponse`: the fixed worker report that tool returns. Without it, the tool returns the default math-defect report. Paired broad/narrow cases then score whether the prompt delegates only when scope justifies it.
 

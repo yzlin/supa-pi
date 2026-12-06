@@ -1,15 +1,15 @@
 ---
 name: diagnose
-description: 'Use only after `/diagnose` or an explicit request to use the named Diagnose skill; plain `/diagnose` is diagnosis-only, and an explicit diagnosis-and-fix request authorizes only a bounded local remedy after `Diagnosis: Proven`; ordinary bug reports, debugging requests, and unscoped fix requests must not activate it.'
+description: 'Strict, evidence-first diagnosis that the bug-fix Playbook loads on /diagnose, on a plain request to diagnose a failure or prove its root cause, or when its own root-cause pass leaves the cause unclear; plain /diagnose is diagnosis-only, and a fix needs Diagnosis: Proven plus fix authorization.'
 ---
 
 # Diagnose
 
-## Activation (explicit only)
+## Activation
 
-Use this heavy protocol only after a `/diagnose` invocation or an explicit request to use the named Diagnose skill. Plain `/diagnose` is diagnosis-only. An explicit diagnosis-and-fix request is the narrow exception: it authorizes a bounded local remedy only after `Diagnosis: Proven`, subject to this skill's proof, scope, safety, verification, and cleanup requirements. Do not activate it for an ordinary bug report, debugging request, or fix request.
+The `bug-fix` Playbook loads this protocol on three routes: (a) `/diagnose`; (b) a plain request to diagnose a failure or prove its root cause; (c) escalation, when its own root-cause pass leaves the cause unclear or disputed. Plain `/diagnose` and a diagnosis-only request ask for diagnosis, not a fix. An explicit diagnosis-and-fix request authorizes a bounded local remedy only after `Diagnosis: Proven`, subject to this skill's proof, scope, safety, verification, and cleanup requirements. When `bug-fix` escalated a request to fix the bug, that request counts as the explicit diagnosis-and-fix request.
 
-Diagnose first. A plain `/diagnose` invocation or diagnosis-only request asks for diagnosis, not a fix. An explicit diagnosis-and-fix request does not reduce the causal-proof standard. A bare “fix it” request, general autonomy, or probe authorization alone never authorizes a fix. An ordinary fix request means one lacking an explicit request to use Diagnose for both diagnosis and fix.
+Diagnose first. An explicit diagnosis-and-fix request does not reduce the causal-proof standard. A bare “fix it” on `/diagnose`, general autonomy, or probe authorization alone never authorizes a fix.
 
 ## Non-negotiable contract
 
@@ -75,7 +75,7 @@ Correlate evidence structurally across boundaries with a generated run/trace ID 
 
 Do not “log everything and grep.” Define a field allowlist before collection, redact at capture, and retain only what is necessary. Never capture or print secrets, tokens, credentials, private keys, session material, or raw sensitive request/response bodies. Prefer counts, hashes, shapes, classifications, and synthetic fixtures. Preserve only redacted artifacts.
 
-The explicit Diagnose invocation itself authorizes reversible, behavior-neutral temporary probes within the requested diagnosis scope; do not ask a second consent question for those probes. An explicit diagnosis-and-fix request does not expand that probe authorization. Before adding one, disclose:
+On `/diagnose`, the invocation itself authorizes reversible, behavior-neutral temporary probes within the requested diagnosis scope; do not ask a second consent question for those probes. On every other route, including a `bug-fix` step that loads this skill to instrument, ask once before the first probe: one `ask` that lists the planned probes; a declined ask means no probes. An explicit diagnosis-and-fix request does not expand that probe authorization. Before adding one, disclose:
 
 - exact files/components and environment;
 - the behavior-neutral probe and predicted outcomes;
@@ -86,7 +86,7 @@ Separate user approval remains mandatory before risky or destructive actions, ex
 
 Route platform-specific collection to an existing specialized skill when available (for example browser, database, deployment, observability, or performance tooling). Give it a bounded evidence request and use its result here; do not duplicate platform operating instructions in this skill.
 
-If required approval is declined, or diagnosis is abandoned, remove agent-added probes and temporary state while preserving only useful redacted artifacts.
+If required approval or the probe consent ask is declined, or diagnosis is abandoned, remove agent-added probes and temporary state while preserving only useful redacted artifacts.
 
 See [references/instrumentation.md](references/instrumentation.md) for operational probe patterns.
 
@@ -118,7 +118,7 @@ Only after `Diagnosis: Proven`, prepare and disclose a scoped proposal that name
 
 Disclose in visible assistant text before any fix edit or `ask` call; reasoning or thinking is not visible to the user. That text must include the Proven diagnosis (exact anchor, causal chain with file/line references, decisive evidence and controls) and all four proposal items. Never send the gate `ask` in a turn without this visible disclosure, and never let the `ask` prompt refer to a proposal "above" that was not emitted. Keep the `ask` prompt self-contained: one-line root cause and one-line remedy.
 
-An explicit diagnosis-and-fix request authorizes a bounded local remedy only after `Diagnosis: Proven`. Before fixing, disclose the concrete scoped remedy and test plan. Do not ask for approval again when that request already authorizes the bounded local remedy. This authorization does not cover risky or destructive actions, external mutations or side effects, inaccessible credentials or state, deployed changes, product-behavior changes outside that local remedy, or instrumentation outside scope. A materially out-of-scope remedy requires a new proposal and the same approval gate.
+An explicit diagnosis-and-fix request authorizes a bounded local remedy only after `Diagnosis: Proven`. Before fixing, disclose the concrete scoped remedy and test plan. Do not ask for approval again when that request already authorizes the bounded local remedy. This authorization does not cover risky or destructive actions, external mutations or side effects, inaccessible credentials or state, deployed changes, product-behavior changes outside that local remedy, or instrumentation outside scope. A materially out-of-scope remedy requires a new proposal and the same approval gate. An escalated `bug-fix` request to fix the bug counts as the explicit diagnosis-and-fix request.
 
 Plain `/diagnose`, a diagnosis-only request, general autonomy, or probe authorization alone do not authorize a fix. For every other activation with a Proven diagnosis, use the public `ask` tool for one mandatory single-select question with exactly these two supplied options (do not use `multiSelect` and do not add another option):
 
@@ -131,7 +131,7 @@ Selection of `Stop and clean probes`, refusal, cancellation, or abandonment mean
 
 ## 6. Approved fix, targeted revalidation, and cleanup
 
-After authorization through either the explicit diagnosis-and-fix request or `Approve scoped fix`:
+After authorization through the explicit diagnosis-and-fix request (including an escalated `bug-fix` fix request) or `Approve scoped fix`:
 
 1. Keep the diagnostic probes in place through verification.
 2. At an honest seam, first add or run a regression test that exercises the real causal pattern. If no honest seam exists, document the absence; do not add a shallow test and imply coverage.
@@ -152,4 +152,4 @@ Diagnosis: Proven | Incomplete
 Fix: Verified | Failed | Not attempted
 ```
 
-State the exact anchor, decisive evidence and controls, redactions/artifacts retained, probe cleanup status, and—when Proven—the causal explanation. Never issue a terminal `Incomplete` / `Fix: Not attempted` report while agent-added probes or temporary state remain unless the user explicitly approved retaining the reported items. `Fix: Verified` requires targeted causal revalidation, not merely a passing broad suite. Use `Fix: Not attempted` when diagnosis is incomplete, explicit fix authorization or the approval gate is absent, or no fix was applied.
+State the exact anchor, decisive evidence and controls, redactions/artifacts retained, probe cleanup status, and—when Proven—the causal explanation. Never issue a terminal `Incomplete` / `Fix: Not attempted` report while agent-added probes or temporary state remain unless the user explicitly approved retaining the reported items. `Fix: Verified` requires targeted causal revalidation, not merely a passing broad suite. Use `Fix: Not attempted` when diagnosis is incomplete, explicit fix authorization (including an escalated `bug-fix` fix request) or the approval gate is absent, or no fix was applied.

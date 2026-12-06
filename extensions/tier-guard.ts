@@ -38,7 +38,7 @@ import { Type } from "typebox";
 
 const TRIAGE_PATH = "supapi-mode/playbooks/triage.md";
 const NON_BUILD =
-  /supapi-mode\/playbooks\/(?:investigation|diagnose|prototype|correct|fix-review-findings|opening-a-pr)\.md$/u;
+  /supapi-mode\/playbooks\/(?:investigation|prototype|correct|fix-review-findings|opening-a-pr|improve-codebase-architecture)\.md$/u;
 // Same rule as the eval scorer (evals/paired-path/run.ts TIER_LINE).
 const TIER_LINE = /^Tier: T(\d)\b(?: — (.*))?/gmu;
 export const TIER_TOOL = "tier";

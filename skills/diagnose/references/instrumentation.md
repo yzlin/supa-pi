@@ -1,6 +1,6 @@
 # Behavior-neutral instrumentation
 
-Operational detail for the canonical protocol in `../SKILL.md`. This reference does not relax its scoped authorization, privacy, proof, or fix-gate requirements. An explicit Diagnose invocation already authorizes reversible, behavior-neutral temporary probes within its requested diagnosis scope; it does not authorize the separately approved actions listed in the canonical protocol.
+Operational detail for the canonical protocol in `../SKILL.md`. This reference does not relax its scoped authorization, privacy, proof, or fix-gate requirements. A `/diagnose` invocation already authorizes reversible, behavior-neutral temporary probes within its requested diagnosis scope; other routes ask once before the first probe. Neither authorizes the separately approved actions listed in the canonical protocol.
 
 ## Probe worksheet
 

@@ -2,10 +2,10 @@
 
 Registers `/diagnose` for disciplined debugging in pi.
 
-- `/diagnose <request>` sends a concise diagnose skill invocation packet for the supplied bug or performance regression.
-- `/diagnose` sends a concise diagnose skill invocation packet for `current session`.
+- `/diagnose <request>` sends a concise packet that opens the `bug-fix` Playbook in diagnosis-only mode (after a tier-1 `tier` call) and loads the `diagnose` skill, for the supplied bug or performance regression.
+- `/diagnose` sends the same packet for `current session`.
 
-The heavy Diagnose protocol is explicit-only: use it after `/diagnose` or an explicit request for the named Diagnose skill, never for an ordinary bug report, debugging request, or fix request. The invocation authorizes reversible, behavior-neutral temporary probes within its requested diagnosis scope without a second consent question; risky, destructive, external, behavior-changing, inaccessible-state, or materially out-of-scope actions still require separate approval.
+The strict Diagnose protocol is no longer command-only. The `bug-fix` Playbook loads it on `/diagnose`, on a plain request to diagnose a failure or prove its root cause, or when its own root-cause pass leaves the cause unclear; the separate diagnose Playbook was removed on 2026-12-07. `/diagnose` authorizes reversible, behavior-neutral temporary probes within its requested diagnosis scope without a second consent question; the other routes ask once before the first probe. Risky, destructive, external, behavior-changing, inaccessible-state, or materially out-of-scope actions still require separate approval.
 
 The canonical workflow lives in `../../skills/diagnose/SKILL.md`. It is evidence-first: causal reasoning requires one already-run, red-capable feedback-loop command; the human-in-the-loop fallback collects a redacted observation across agent/user turns, derives one concrete path from a validated run ID in a private handoff directory, passes that path literally to Pi `write`, invokes the noninteractive script with the run ID, and removes the handoff after consumption. Plain `/diagnose` and diagnosis-only requests do not authorize a fix. An explicit diagnosis-and-fix request authorizes only a bounded local remedy after `Diagnosis: Proven`, with the disclosed scope and test plan; other Proven paths retain the explicit single-select approval gate. Causal proof, targeted revalidation, and probe cleanup remain required.
 

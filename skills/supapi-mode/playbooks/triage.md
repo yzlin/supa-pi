@@ -3,14 +3,14 @@
 You own the choice of Playbook and of how much process the job gets. Pick the kind, learn enough to size it, state the tier, then dispatch.
 
 1. Restate the underlying issue in plain words, in one line that starts with `Issue: `. Say what is actually wrong or wanted, which can differ from the literal request or the thread it came from. Mark a guess as a guess.
-2. Explicit commands skip triage: `/execute`, `/pr`, `/diagnose`, `/correct`, and `/review-fix` open their Playbook directly.
+2. Explicit commands skip triage: `/execute`, `/pr`, `/correct`, `/review-fix`, and `/improve-codebase-architecture` open their Playbook directly. `/diagnose` opens `bug-fix` in diagnosis-only mode: first call the `tier` tool with tier 1 and reason `bug-fix: /diagnose`.
 3. Pick the first kind below whose trigger fits. A non-build kind opens its Playbook now, with no tier, except `execute`, which is always Spec-backed: call the `tier` tool with tier 2 and reason `execute` first. The build kinds are `bug-fix`, `feature`, and `refactoring`.
 
    | Playbook | Trigger |
    | --- | --- |
+   | `improve-codebase-architecture` | `/improve-codebase-architecture`, or a request to survey the codebase or a subsystem for refactor, deepening, or testability opportunities. A question about one Module's design is an `investigation`. |
    | `investigation` | Read-only question with no failing behavior: how X works, why Y is shaped this way, should we do X or Y. A question about why something fails is not an investigation. |
-   | `diagnose` | Explicit only: `/diagnose`, or a request that names the Diagnose skill. Other failures route to `bug-fix`. |
-   | `bug-fix` | Behavior that contradicts what the code, its tests, or its docs intend: reproduce, root-cause, fix, and verify. |
+   | `bug-fix` | Behavior that contradicts what the code, its tests, or its docs intend: reproduce, root-cause, fix, and verify. Includes a request to diagnose a failure or prove its root cause, with or without a fix. |
    | `feature` | New or changed behavior, including a change to behavior that tests or docs pin as intended, whatever the user calls it. |
    | `refactoring` | Behavior-preserving change to structure: rename, extract, inline, dedupe, move, simplify. |
    | `prototype` | A throwaway sketch to settle a design or empirical fork by observation. |
@@ -21,7 +21,7 @@ You own the choice of Playbook and of how much process the job gets. Pick the ki
 
 4. Learn before you size a build kind. When the request names a typo or one local line, read that line and search for its other uses; if nothing else reads it, size it T0 and skip the rest of this step. Otherwise read the touched code, its tests, and the docs the context map routes you to, sized as in the `investigation` Playbook step 2. For a bug-fix, reproduce first, per its step 1. If what you learned contradicts the kind, re-pick it from the table; a non-build kind then opens its Playbook as in step 3. Carry the learning forward: it counts as the chosen Playbook's learning step, including bug-fix step 2's code reading and investigation step 2's search; do not repeat it. Read further only to fill gaps the chosen kind needs.
 5. Size the job. A hard trigger sets a minimum tier:
-   - **T2 or higher:** a one-way door (a data or schema migration; a change to a public API, file format, or output that code outside this repository reads; deleting data or files the user did not name); the user asks for a Spec, proof, or `/execute`; or the work spans two or more subsystems that `CONTEXT-MAP.md` lists separately.
+   - **T2 or higher:** a one-way door (a data or schema migration; a change to a public API, file format, or output that code outside this repository reads; deleting data or files the user did not name); the user asks for a Spec, proof of a design or a change, or `/execute`; or the work spans two or more subsystems that `CONTEXT-MAP.md` lists separately. A request to diagnose a failure sizes T1 unless another trigger applies.
    - **T3:** the work runs unattended or across sessions, needs several phases that each land on their own, or fits no Playbook.
    - With no hard trigger, soft signals pick T1 or T2: three or more user-visible outcomes, four or more units, an area with no tests or docs, or a fix that already failed once. Name the signals you weighed.
    - **T0** only for a typo, one local line, or a lookup.

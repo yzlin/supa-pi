@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import codeImprovementExtension, {
-  buildImproveCodebaseArchitectureCommandMessage,
   buildScopedSimplifyCommandMessage,
   buildSimplifyCommandMessage,
 } from "./index";
@@ -116,15 +115,12 @@ describe("code-improvement commands", () => {
     expect(packageJson.pi.extensions).not.toContain("./extensions/simplify");
   });
 
-  it("registers /simplify and /improve-codebase-architecture", () => {
+  it("registers /simplify only", () => {
     const runtime = createMockPiRuntime();
 
     codeImprovementExtension(runtime.pi as never);
 
-    expect([...runtime.commands.keys()].sort()).toEqual([
-      "improve-codebase-architecture",
-      "simplify",
-    ]);
+    expect([...runtime.commands.keys()]).toEqual(["simplify"]);
   });
 
   it("preserves /simplify default and focused prompt semantics", () => {
@@ -133,128 +129,6 @@ describe("code-improvement commands", () => {
     );
     expect(buildSimplifyCommandMessage("  focus here  ")).toBe(
       "Use the `simplify` skill behavior as canonical.\n\nSimplify invocation packet:\n- Scope: recent session\n- Focus instruction: focus here",
-    );
-  });
-
-  it("builds the architecture review message with optional scope injection", () => {
-    expect(buildImproveCodebaseArchitectureCommandMessage("   ")).toContain(
-      "Scope instruction: No explicit scope provided. Start broad, then narrow based on explorer findings.",
-    );
-    expect(
-      buildImproveCodebaseArchitectureCommandMessage(
-        "  extensions/context-docs  ",
-      ),
-    ).toContain("Scope instruction: extensions/context-docs");
-  });
-
-  it("composes the architecture prompt from uppercase support docs", () => {
-    const message = buildImproveCodebaseArchitectureCommandMessage("   ");
-    const supportDocs = ["LANGUAGE.md", "DEEPENING.md", "INTERFACE-DESIGN.md"];
-
-    for (const supportDoc of supportDocs) {
-      expect(message).toContain(
-        readRepoFile("extensions", "code-improvement", supportDoc),
-      );
-    }
-  });
-
-  it("keeps the architecture prompt read-only", () => {
-    const message =
-      buildImproveCodebaseArchitectureCommandMessage("src/domain");
-
-    expect(message).toContain(
-      "Read-only by default. Do not edit files, implement code, create branches, commit, or run destructive commands.",
-    );
-    expect(message).toContain(
-      "Produce analysis and plans only. Do not implement.",
-    );
-    expect(message).toContain(
-      "Do not propose final Interfaces in the candidate report. Ask which candidate should be turned into an implementation plan.",
-    );
-    expect(message).toContain("read-only plan, no code changes");
-  });
-
-  it("delegates architecture exploration only for broad scope", () => {
-    const message =
-      buildImproveCodebaseArchitectureCommandMessage("src/domain");
-
-    expect(message).toContain(
-      'Delegate exploration to blocking `subagent({agent: "explorer", task})` calls only when the scope is broad: no scope instruction, or a scope that spans multiple unfamiliar Modules.',
-    );
-    expect(message).toContain(
-      "For a narrow scope that direct reads can cover, explore in the main session.",
-    );
-    expect(message).toContain(
-      "**Narrow scope:** inspect durable context, then read the scoped files directly in the main session.",
-    );
-    expect(message).not.toContain("The first substantive action must be");
-    expect(message).toContain(
-      "architecture friction, shallow Modules, coupling across Seams, testing pain, domain vocabulary, and relevant ADR constraints",
-    );
-    expect(message).toContain(
-      "Wait for every explorer report before main-session verification and synthesis",
-    );
-    expect(message).toContain(
-      "Children are fresh and do not inherit the parent conversation.",
-    );
-    expect(message).toContain(
-      "If delegation is unavailable for a broad scope, report the blocker and stop",
-    );
-    expect(message).not.toMatch(
-      /`Agent`|subagent_type|max_turns|TaskCreate|TaskUpdate/,
-    );
-  });
-
-  it("requires strict architecture vocabulary", () => {
-    const message =
-      buildImproveCodebaseArchitectureCommandMessage("src/domain");
-    const terms = [
-      "Module",
-      "Interface",
-      "Implementation",
-      "Depth",
-      "Seam",
-      "Adapter",
-      "Leverage",
-      "Locality",
-    ];
-
-    expect(message).toContain(
-      "Use the architecture terms in this document exactly: **Module**, **Interface**, **Implementation**, **Depth**, **Seam**, **Adapter**, **Leverage**, **Locality**.",
-    );
-    expect(message).toContain(
-      "Avoid substitute terms such as component, service, API, or boundary when describing architecture.",
-    );
-    expect(message).toContain(
-      "Each interface-design agent must use the strict architecture terms",
-    );
-    expect(message).toContain("3+ blocking generic `subagent({task})` calls");
-    expect(message).toContain(
-      "Await all reports before main-session synthesis.",
-    );
-
-    for (const term of terms) {
-      expect(message).toContain(`**${term}**`);
-    }
-  });
-
-  it("makes architecture complexity candidates concrete without changing the report shape", () => {
-    const message =
-      buildImproveCodebaseArchitectureCommandMessage("src/domain");
-
-    for (const requirement of [
-      "name the exact location",
-      "concrete unnecessary mechanism to cut",
-      "replacement or explicitly `none`",
-      "evidence/verification that required contracts remain supported",
-      "Do not add a replacement schema, complexity-only mode, or line-count score",
-      "do not hide safety findings",
-    ]) {
-      expect(message).toContain(requirement);
-    }
-    expect(message).toContain("existing report fields");
-    expect(message).toContain(
-      "**Files** — files, Modules, and exact locations involved.",
     );
   });
 
@@ -351,27 +225,6 @@ describe("code-improvement commands", () => {
       message: "Large no-UI /simplify scopes require --yes",
       level: "error",
     });
-  });
-
-  it("sends /improve-codebase-architecture immediately when idle", async () => {
-    const runtime = createMockPiRuntime();
-    const { ctx, notifications } = createMockCtx();
-
-    codeImprovementExtension(runtime.pi as never);
-    const command = getRegisteredCommand(
-      runtime.commands,
-      "improve-codebase-architecture",
-    );
-
-    await command?.handler("src/domain", ctx as never);
-
-    expect(runtime.sentUserMessages).toEqual([
-      {
-        content: buildImproveCodebaseArchitectureCommandMessage("src/domain"),
-        options: undefined,
-      },
-    ]);
-    expect(notifications).toEqual([]);
   });
 
   it("queues scoped /simplify as a follow-up when busy and notifies", async () => {
@@ -687,29 +540,5 @@ describe("code-improvement commands", () => {
     expect(runtime.sentUserMessages[0]?.content).toContain(
       "Ignored lockfiles (read-only, 1):\n- bun.lock",
     );
-  });
-
-  it("queues /improve-codebase-architecture as a follow-up when busy and notifies", async () => {
-    const runtime = createMockPiRuntime();
-    const { ctx, notifications } = createMockCtx(false);
-
-    codeImprovementExtension(runtime.pi as never);
-    const command = getRegisteredCommand(
-      runtime.commands,
-      "improve-codebase-architecture",
-    );
-
-    await command?.handler("src/domain", ctx as never);
-
-    expect(runtime.sentUserMessages).toEqual([
-      {
-        content: buildImproveCodebaseArchitectureCommandMessage("src/domain"),
-        options: { deliverAs: "followUp" },
-      },
-    ]);
-    expect(notifications).toContainEqual({
-      message: "Queued /improve-codebase-architecture as a follow-up",
-      level: "info",
-    });
   });
 });
