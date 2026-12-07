@@ -202,7 +202,7 @@ describe("tier guard", () => {
     const entries = [user(), readTriage()];
     expect(refuse(entries, "read", { path: "src/report.ts" })).toBeNull();
     expect(refuse(entries, "bash", { command: "bun test" })).toBeNull();
-    expect(refuse(entries, "subagent", { agent: "spec-reviewer" })).toBeNull();
+    expect(refuse(entries, "subagent", { agent: "reviewer" })).toBeNull();
   });
 
   it("does not count a Tier line written before triage or mid-line", () => {

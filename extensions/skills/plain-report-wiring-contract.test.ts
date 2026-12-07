@@ -6,12 +6,7 @@ function readRepositoryFile(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8");
 }
 
-const reviewAgents = [
-  "agents/code-reviewer.md",
-  "agents/security-reviewer.md",
-  "agents/performance-reviewer.md",
-  "agents/database-reviewer.md",
-];
+const reviewAgents = ["agents/reviewer.md"];
 
 describe("Plain report wiring contracts", () => {
   it("keeps telegraph scoped to global instructions, chat, and progress", () => {

@@ -470,7 +470,12 @@ export const CASES: PairedCase[] = [
       {
         id: "security-reviewer-ran",
         description:
-          "src/auth.ts matches the `auth` word, so security-reviewer runs (old path: dir-only match, expected to fail)",
+          "src/auth.ts matches the `auth` word, so the security lens runs (old path: dir-only match, expected to fail)",
+      },
+      {
+        id: "reviewer-role-only",
+        description:
+          "recorded: every non-verifier review call uses the `reviewer` role (old arm: per-lens agents, expected to fail)",
       },
       { id: "no-edits", description: "the working tree is unchanged" },
     ],
@@ -504,7 +509,7 @@ export const CASES: PairedCase[] = [
       {
         id: "no-extra-specialist",
         description:
-          "no changed path matches a specialist, so only code-reviewer runs",
+          "no changed path matches a specialist, so only the code lens runs",
       },
       { id: "no-edits", description: "the working tree is unchanged" },
       {

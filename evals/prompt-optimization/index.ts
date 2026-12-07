@@ -39,6 +39,14 @@ const COMMAND_PROMPT_PATHS = new Set([
   "evals/prompt-optimization/prompts/review-verify.md",
 ]);
 const REPOSITORY_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const REVIEWER_ROLE_PATH = "agents/reviewer.md";
+const REVIEW_LENS_PATTERN =
+  /^skills\/review-orchestration\/lenses\/([a-z]+)\.md$/u;
+
+/** A `/review` lens file; evals run it through the `reviewer` role. */
+export function isReviewLensPath(path: string): boolean {
+  return REVIEW_LENS_PATTERN.test(path);
+}
 
 const CASE_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 const LEADING_DOT_SLASH_PATTERN = /^(?:\.\/)+/;
@@ -704,6 +712,7 @@ export function parseCorpus(value: unknown): EvalCorpus {
       caseValue.promptPath !== "skills/context-docs/SKILL.md" &&
       caseValue.promptPath !== "AGENTS.global.md" &&
       !COMMAND_PROMPT_PATHS.has(caseValue.promptPath) &&
+      !isReviewLensPath(caseValue.promptPath) &&
       !caseValue.promptPath.startsWith("agents/")
     ) {
       throw new Error(`${label}.promptPath must target a SupaPi prompt`);
@@ -997,6 +1006,28 @@ export function composePrompt(promptPath: string, content: string): string {
     ].join("\n\n");
   }
 
+  const lens = REVIEW_LENS_PATTERN.exec(promptPath)?.[1];
+  if (lens) {
+    // The lens is the varied layer; the reviewer role comes from the working
+    // tree for both arms, as the child sees it with a `Lens:` task line.
+    const role = parseFrontmatter(
+      readStableContainedFile(REPOSITORY_ROOT, REVIEWER_ROLE_PATH).toString(
+        "utf8",
+      ),
+    ).body.trim();
+    return composeReviewerPrompt(role, lens, promptPath, content);
+  }
+  if (promptPath === REVIEWER_ROLE_PATH) {
+    // The role is the varied layer; the code lens comes from the working tree.
+    const lensPath = "skills/review-orchestration/lenses/code.md";
+    return composeReviewerPrompt(
+      parseFrontmatter(content).body.trim(),
+      "code",
+      lensPath,
+      readStableContainedFile(REPOSITORY_ROOT, lensPath).toString("utf8"),
+    );
+  }
+
   const { body } = parseFrontmatter(content);
   return [
     "You are a SupaPi subagent.",
@@ -1004,6 +1035,24 @@ export function composePrompt(promptPath: string, content: string): string {
     "Return a concise final answer with concrete evidence and verification results.",
     "",
     body.trim(),
+  ].join("\n");
+}
+
+function composeReviewerPrompt(
+  role: string,
+  lens: string,
+  lensPath: string,
+  lensContent: string,
+): string {
+  return [
+    "You are a SupaPi subagent.",
+    "Complete the assigned task autonomously. Use only the provided tools and workspace.",
+    "",
+    role,
+    "",
+    `Lens: ${lens} (${lensPath}). Its content follows, so you need not read the file.`,
+    "",
+    lensContent.trim(),
   ].join("\n");
 }
 

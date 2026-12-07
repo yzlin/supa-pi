@@ -602,16 +602,16 @@ describe("committed corpus", () => {
     );
     const expectedPaths = [
       "extensions/core-prompt/prompt.md",
-      "code-reviewer",
-      "database-reviewer",
       "executor",
       "explorer",
-      "performance-reviewer",
-      "researcher",
       "review-verifier",
-      "security-reviewer",
+      "reviewer",
     ].map((path) => (path.endsWith(".md") ? path : `agents/${path}.md`));
     expectedPaths.push(
+      "skills/review-orchestration/lenses/code.md",
+      "skills/review-orchestration/lenses/database.md",
+      "skills/review-orchestration/lenses/performance.md",
+      "skills/review-orchestration/lenses/security.md",
       "skills/diagnose/SKILL.md",
       "skills/showing-me/SKILL.md",
       "skills/e2e-testing/SKILL.md",
@@ -2579,6 +2579,34 @@ describe("composePrompt", () => {
 
     expect(prompt).toStartWith(CORE_EVAL_BASE_PROMPT);
     expect(prompt).toEndWith("<identity>core</identity>");
+  });
+
+  it("runs a review lens through the reviewer role", () => {
+    const prompt = composePrompt(
+      "skills/review-orchestration/lenses/security.md",
+      "# Security lens\n\nLENS BODY",
+    );
+
+    expect(prompt).toContain("You are a SupaPi subagent.");
+    expect(prompt).toContain("You review one target through one lens.");
+    expect(prompt).toContain(
+      "Lens: security (skills/review-orchestration/lenses/security.md)",
+    );
+    expect(prompt).toEndWith("# Security lens\n\nLENS BODY");
+  });
+
+  it("varies the reviewer role over the working-tree code lens", () => {
+    const prompt = composePrompt(
+      "agents/reviewer.md",
+      "---\ndescription: Review\n---\n\nROLE BODY",
+    );
+
+    expect(prompt).toContain("ROLE BODY");
+    expect(prompt).not.toContain("description: Review");
+    expect(prompt).toContain(
+      "Lens: code (skills/review-orchestration/lenses/code.md)",
+    );
+    expect(prompt).toContain("For a complexity finding");
   });
 
   it("strips agent frontmatter while retaining the role body", () => {

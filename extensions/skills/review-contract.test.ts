@@ -5,12 +5,7 @@ import { join } from "node:path";
 const root = join(import.meta.dir, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const json = (path: string) => JSON.parse(read(path));
-const REVIEWERS = [
-  "code-reviewer",
-  "security-reviewer",
-  "database-reviewer",
-  "performance-reviewer",
-];
+const LENSES = ["code", "security", "database", "performance"];
 
 describe("report-only review contract (wiring, not model adherence)", () => {
   it("reports only and hands fixing to the fix-review-findings Playbook", () => {
@@ -31,24 +26,44 @@ describe("report-only review contract (wiring, not model adherence)", () => {
     );
   });
 
-  it("keeps code-reviewer mandatory and names every specialist", () => {
+  it("keeps the code lens mandatory and names every specialist lens", () => {
     const skill = read("skills/review-orchestration/SKILL.md");
-    expect(skill).toContain("Always run `code-reviewer`.");
+    expect(skill).toContain("Always run the `code` lens.");
+    expect(skill).toContain(
+      "Call one blocking `subagent` with agent `reviewer` per lens × model",
+    );
+    expect(skill).toContain(
+      "`Lens: <name> (<absolute path to lenses/<name>.md>)`",
+    );
+    expect(skill).toContain(
+      "| `security` | `auth`, `permission(s)`, `middleware`, `webhook(s)`, `api`, `server`, `config`, `security`, `session(s)`, `cookie(s)`, `header(s)`, `redirect(s)` | `.env*` |",
+    );
+    expect(skill).toContain(
+      "| `database` | `db`, `database`, `migration(s)`, `schema`, `sql`, `supabase` | `*.sql` |",
+    );
+    expect(skill).toContain(
+      "| `performance` | `benchmark(s)`, `perf`, `performance`, `profile`, `profiling`, `load-test(s)`, `k6`, `bundle`, `metrics`, `monitoring` | `*.bench.*`, `*.perf.*` |",
+    );
     expect(skill).toContain("Add no specialist the table does not match.");
     expect(skill).toContain(
       "`auth` matches `auth/login.ts` and `src/auth.ts`, not `author.ts`",
     );
-    for (const reviewer of REVIEWERS) {
-      expect(skill).toContain(`\`${reviewer}\``);
-      expect(existsSync(join(root, "agents", `${reviewer}.md`))).toBe(true);
+    for (const lens of LENSES) {
+      expect(skill).toContain(`\`${lens}\``);
+      expect(
+        existsSync(
+          join(root, "skills/review-orchestration/lenses", `${lens}.md`),
+        ),
+      ).toBe(true);
     }
+    expect(existsSync(join(root, "agents", "reviewer.md"))).toBe(true);
     expect(existsSync(join(root, "agents", "review-verifier.md"))).toBe(true);
   });
 
   it("ships closed reviewer and verifier schemas next to the skill", () => {
     const reviewer = json("skills/review-orchestration/reviewer.schema.json");
     expect(reviewer.additionalProperties).toBe(false);
-    expect(reviewer.properties.reviewer.enum).toEqual(REVIEWERS);
+    expect(reviewer.properties.reviewer.enum).toEqual(LENSES);
     expect(reviewer.required).toContain("findings");
 
     const verifier = json("skills/review-orchestration/verifier.schema.json");

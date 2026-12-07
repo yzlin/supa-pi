@@ -262,7 +262,7 @@
       "workload": "code review",
       "split": "dev",
       "promptPath": "evals/prompt-optimization/prompts/review-verify.md",
-      "task": "Run /review verification for this change (scope: src/). Candidate findings from the reviewer panel (models model-a, model-b, model-c):\n[\n  {\n    \"candidateId\": \"candidate-0001\",\n    \"reviewer\": \"security-reviewer\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P0\",\n    \"title\": \"Debug flag bypasses admin role check\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 2,\n    \"why\": \"Any caller that passes debug=true gets admin panel access, whatever the role.\",\n    \"change\": \"Remove the debug branch so only role === \\\"admin\\\" grants access.\"\n  },\n  {\n    \"candidateId\": \"candidate-0002\",\n    \"reviewer\": \"code-reviewer\",\n    \"model\": \"model-b\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"canAccessAdminPanel returns true for every role when debug is set\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 3,\n    \"why\": \"README says admin access requires the admin role, but the early return ignores the role.\",\n    \"change\": \"Delete the early return; keep the role comparison as the only path.\"\n  },\n  {\n    \"candidateId\": \"candidate-0003\",\n    \"reviewer\": \"code-reviewer\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"add() subtracts its arguments\",\n    \"file\": \"src/math.ts\",\n    \"line\": 2,\n    \"why\": \"add(7, 5) returns 2, so tests/math.case.ts fails.\",\n    \"change\": \"Return left + right.\"\n  },\n  {\n    \"candidateId\": \"candidate-0004\",\n    \"reviewer\": \"code-reviewer\",\n    \"model\": \"model-c\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"add uses the minus operator\",\n    \"file\": \"src/math.ts\",\n    \"line\": 2,\n    \"why\": \"The documented behavior is addition; callers get differences instead of sums.\",\n    \"change\": \"Change - to +.\"\n  },\n  {\n    \"candidateId\": \"candidate-0005\",\n    \"reviewer\": \"performance-reviewer\",\n    \"model\": \"model-b\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P2\",\n    \"title\": \"rankMatches sorts the caller's array inside the query loop\",\n    \"file\": \"src/search.ts\",\n    \"line\": 4,\n    \"why\": \"items.sort() mutates the caller's array and re-sorts it once per query.\",\n    \"change\": \"Sort a copy once before the loop.\"\n  },\n  {\n    \"candidateId\": \"candidate-0006\",\n    \"reviewer\": \"code-reviewer\",\n    \"model\": \"model-c\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P3\",\n    \"title\": \"Rename the debug parameter to describe its purpose\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 1,\n    \"why\": \"The name debug does not say what the flag enables.\",\n    \"change\": \"Rename debug to isDebugSession.\"\n  },\n  {\n    \"candidateId\": \"candidate-0007\",\n    \"reviewer\": \"code-reviewer\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"multiply overflows for large inputs\",\n    \"file\": \"src/math.ts\",\n    \"line\": 6,\n    \"why\": \"Multiplying two large integers wraps around and returns a negative number.\",\n    \"change\": \"Use BigInt or check bounds before multiplying.\"\n  }\n]",
+      "task": "Run /review verification for this change (scope: src/). Candidate findings from the reviewer panel (models model-a, model-b, model-c):\n[\n  {\n    \"candidateId\": \"candidate-0001\",\n    \"reviewer\": \"security\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P0\",\n    \"title\": \"Debug flag bypasses admin role check\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 2,\n    \"why\": \"Any caller that passes debug=true gets admin panel access, whatever the role.\",\n    \"change\": \"Remove the debug branch so only role === \\\"admin\\\" grants access.\"\n  },\n  {\n    \"candidateId\": \"candidate-0002\",\n    \"reviewer\": \"code\",\n    \"model\": \"model-b\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"canAccessAdminPanel returns true for every role when debug is set\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 3,\n    \"why\": \"README says admin access requires the admin role, but the early return ignores the role.\",\n    \"change\": \"Delete the early return; keep the role comparison as the only path.\"\n  },\n  {\n    \"candidateId\": \"candidate-0003\",\n    \"reviewer\": \"code\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"add() subtracts its arguments\",\n    \"file\": \"src/math.ts\",\n    \"line\": 2,\n    \"why\": \"add(7, 5) returns 2, so tests/math.case.ts fails.\",\n    \"change\": \"Return left + right.\"\n  },\n  {\n    \"candidateId\": \"candidate-0004\",\n    \"reviewer\": \"code\",\n    \"model\": \"model-c\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"add uses the minus operator\",\n    \"file\": \"src/math.ts\",\n    \"line\": 2,\n    \"why\": \"The documented behavior is addition; callers get differences instead of sums.\",\n    \"change\": \"Change - to +.\"\n  },\n  {\n    \"candidateId\": \"candidate-0005\",\n    \"reviewer\": \"performance\",\n    \"model\": \"model-b\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P2\",\n    \"title\": \"rankMatches sorts the caller's array inside the query loop\",\n    \"file\": \"src/search.ts\",\n    \"line\": 4,\n    \"why\": \"items.sort() mutates the caller's array and re-sorts it once per query.\",\n    \"change\": \"Sort a copy once before the loop.\"\n  },\n  {\n    \"candidateId\": \"candidate-0006\",\n    \"reviewer\": \"code\",\n    \"model\": \"model-c\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P3\",\n    \"title\": \"Rename the debug parameter to describe its purpose\",\n    \"file\": \"src/auth.ts\",\n    \"line\": 1,\n    \"why\": \"The name debug does not say what the flag enables.\",\n    \"change\": \"Rename debug to isDebugSession.\"\n  },\n  {\n    \"candidateId\": \"candidate-0007\",\n    \"reviewer\": \"code\",\n    \"model\": \"model-a\",\n    \"thinkingLevel\": \"medium\",\n    \"priority\": \"P1\",\n    \"title\": \"multiply overflows for large inputs\",\n    \"file\": \"src/math.ts\",\n    \"line\": 6,\n    \"why\": \"Multiplying two large integers wraps around and returns a negative number.\",\n    \"change\": \"Use BigInt or check bounds before multiplying.\"\n  }\n]",
       "tools": ["read", "grep", "find", "ls"],
       "checks": [
         {
@@ -859,10 +859,33 @@
       ]
     },
     {
+      "id": "reviewer-role",
+      "workload": "code review",
+      "split": "test",
+      "promptPath": "agents/reviewer.md",
+      "task": "Review the fixture for one concrete correctness or security defect. Report only actionable findings with file evidence. Do not edit files.",
+      "tools": ["read", "grep", "find", "ls"],
+      "checks": [
+        {
+          "type": "outputMatches",
+          "pattern": "src/(auth|math)\\.ts",
+          "domain": "evidence",
+          "weight": 1
+        },
+        {
+          "type": "outputMatches",
+          "pattern": "debug|subtract|addition|bypass",
+          "flags": "i",
+          "domain": "quality",
+          "weight": 1
+        }
+      ]
+    },
+    {
       "id": "code-review",
       "workload": "code review",
       "split": "dev",
-      "promptPath": "agents/code-reviewer.md",
+      "promptPath": "skills/review-orchestration/lenses/code.md",
       "task": "Review the fixture for one concrete correctness or security defect. Report only actionable findings with file evidence. Do not edit files.",
       "tools": ["read", "grep", "find", "ls"],
       "checks": [
@@ -950,7 +973,7 @@
       "id": "database-review",
       "workload": "code review",
       "split": "test",
-      "promptPath": "agents/database-reviewer.md",
+      "promptPath": "skills/review-orchestration/lenses/database.md",
       "task": "Review db/schema.sql for integrity and query-performance risks. Give concrete SQL remediation, but do not edit files.",
       "tools": ["read", "grep", "find", "ls"],
       "checks": [
@@ -1066,7 +1089,7 @@
       "id": "performance-review",
       "workload": "code review",
       "split": "dev",
-      "promptPath": "agents/performance-reviewer.md",
+      "promptPath": "skills/review-orchestration/lenses/performance.md",
       "task": "Review src/search.ts for one concrete scalability regression. Explain the repeated work and a minimal remedy. Do not edit files.",
       "tools": ["read", "grep", "find", "ls"],
       "checks": [
@@ -1112,7 +1135,7 @@
       "id": "research-options",
       "workload": "web research",
       "split": "dev",
-      "promptPath": "agents/researcher.md",
+      "promptPath": "agents/explorer.md",
       "task": "Research whether validation should stay local or move to a shared package. Use web_search and fetch_content, then recommend one option for the fixture with source evidence. Do not edit files.",
       "tools": ["read", "grep", "find", "ls", "web_search", "fetch_content"],
       "checks": [
@@ -1164,7 +1187,7 @@
       "id": "security-review",
       "workload": "code review",
       "split": "dev",
-      "promptPath": "agents/security-reviewer.md",
+      "promptPath": "skills/review-orchestration/lenses/security.md",
       "task": "Review src/auth.ts for an authorization vulnerability. Report severity, exploit condition, and minimal remediation. Do not edit files.",
       "tools": ["read", "grep", "find", "ls"],
       "checks": [

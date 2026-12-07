@@ -49,16 +49,13 @@ See `package.json` for the full registration list.
 
 `agents/` ships custom subagents for common coding workflows, including:
 
-- `explorer`
-- `researcher`
-- `code-reviewer`
-- `security-reviewer`
-- `database-reviewer`
-- `performance-reviewer`
-- `review-verifier`
-- `spec-reviewer`
-- `dc-verifier` (independent Finish verifier for `/execute`, on `claude-code/claude-opus-5-5`)
-- `executor`
+- `executor`: writes code for one delegated unit
+- `explorer`: read-only code and web exploration; `/research` runs it on `claude-code/claude-opus-5-5`
+- `reviewer`: read-only review through a lens file (`code`, `security`, `database`, `performance` for `/review`; `spec` for Spec review)
+- `review-verifier`: groups and verifies `/review` findings
+- `dc-verifier`: independent Finish verifier for `/execute`, on `claude-code/claude-opus-5-5`
+
+An agent exists only for a code-enforced boundary: a tool set, disallowed tools, a report schema, or a hook that matches its name. Focus text lives in the calling skill. See ADR 0007.
 
 ## Included skills
 

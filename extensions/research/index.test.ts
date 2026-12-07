@@ -49,12 +49,14 @@ function createMockPiRuntime() {
 }
 
 describe("research command", () => {
-  it("builds a blocking delegation message for the researcher agent", () => {
+  it("builds a blocking delegation message for the explorer agent", () => {
     const message = buildResearchCommandMessage(
       "compare Bun and Node for CLI tooling",
     );
 
-    expect(message).toContain('subagent({agent: "researcher", task})');
+    expect(message).toContain(
+      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-5", task})',
+    );
     expect(message).toContain("exactly one blocking subagent call");
     expect(message).not.toMatch(
       /TaskCreate|TaskExecute|TaskOutput|agentType|pi-tasks/,
@@ -64,11 +66,11 @@ describe("research command", () => {
     );
   });
 
-  it("describes blocking researcher delegation", () => {
+  it("describes blocking explorer delegation", () => {
     const runtime = createMockPiRuntime();
     researchExtension(runtime.pi as never);
     expect(runtime.commands.get("research")?.description).toContain(
-      "blocking subagent",
+      "blocking explorer subagent",
     );
     expect(runtime.commands.get("research")?.description).not.toContain(
       "pi-tasks",

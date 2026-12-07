@@ -16,6 +16,7 @@
 - `docs/adr/0004-merged-review-verifier.md` — read before changing `/review` grouping, the verifier schema or prompt, rejected-candidate handling, or review model configuration (superseded by ADR 0005; history only).
 - `docs/adr/0005-playbook-prose-gates.md` — read before moving `/execute`, `/review`, or `/goal` gates into Playbook prose, or deleting their enforcement code (accepted; supersedes 0003/0004; superseded in part by 0006).
 - `docs/adr/0006-finish-verifier-and-live-lanes.md` — read before changing the execute Playbook's Finish step, the `dc-verifier` agent or its report schema, `spec_log` `check`/`verify`/`done`, the stale rule, or Live Lanes lint (accepted).
+- `docs/adr/0007-consolidated-agents.md` — read before adding, merging, or removing an agent under `agents/`, or moving review or research focus between agents and skills (accepted).
 - `evals/paired-path/README.md` — read before running or changing the old-vs-new execute and review comparison.
 
 ## Context notes
@@ -29,9 +30,9 @@
 - `docs/context/enforced-rules.md` — read before running `/correct`, adding or weakening a contract test or tool refusal, or when a user corrects the same agent mistake twice.
 - `docs/context/gpt-5.6-harness-optimization.md` — read before interpreting historical GPT-5.6 reasoning, service-tier, prompt, caching, tool-surface, or eval evidence.
 - `docs/context/gpt-6-astra-harness-readiness.md` — read before interpreting historical Astra approvals and comparisons, or planning an approval-gated Astra eval or full-stack probe.
-- `docs/context/harness-contract-audit.md` — read before changing research-artifact ownership, researcher dispatch in the investigation Playbook, or instruction ownership across prompts, agents, skills, and rules; preserves historical audit evidence and deferred live-calibration gates.
+- `docs/context/harness-contract-audit.md` — read before changing research-artifact ownership, research dispatch in the investigation Playbook, or instruction ownership across prompts, agents, skills, and rules; preserves historical audit evidence and deferred live-calibration gates.
 - `docs/context/upstream-companion-history.md` — read before interpreting historical `@tintinweb/pi-subagents`/`@tintinweb/pi-tasks` execution or public-workflow review decisions; not active instructions.
-- `skills/review-orchestration/SKILL.md`, its `*.schema.json`, and `skills/supapi-mode/playbooks/fix-review-findings.md` — read before changing `/review`, `/review-fix`, reviewer or verifier agents, or review report shape.
+- `skills/review-orchestration/SKILL.md`, its `*.schema.json`, and `skills/supapi-mode/playbooks/fix-review-findings.md` — read before changing `/review`, `/review-fix`, the `reviewer` or verifier agents, review lenses (`skills/review-orchestration/lenses/`), or review report shape.
 - `extensions/trust-github-repos/README.md` — read before changing GitHub-owner auto-trust, `/trust-github-repos`, its global owners config, fail-closed behavior, or stored-trust boundaries.
 
 ## Major extension docs

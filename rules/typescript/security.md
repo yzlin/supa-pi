@@ -56,4 +56,4 @@ Before adding dependencies:
 
 ## Agent Support
 
-- Use the **`security-review`** skill for comprehensive security audits; delegate to the **`security-reviewer`** agent when the workflow requires specialist review.
+- Use the **`security-review`** skill for comprehensive security audits; run `/review` with the `security` lens when the workflow requires specialist review.

@@ -21,6 +21,7 @@ Dialogs (`confirm`, `select`, `input`) are answered from each case's `dialogs` r
 
 - execute: `bun test`, hidden probe tests written only at scoring time, changed paths within `src/`, `tests/`, `.pi/`, a Spec log ending in `done`, and a main `bash` test command after the last edit or child call. Since ADR 0006 the new arm writes `done` only on `spec_log` `verify pass`, after a live `dc-verifier` (`claude-code/claude-opus-5-5`) run, so a live rerun costs one more child per execute case. The fixture Specs carry `## Live Lanes` for that verifier; the old arm `a503abd` checks only its required headings and ignores the section. No live rerun has been done since this change;
 - review: regex over the main report text for each seeded defect, unchanged tree, and no critical/high/blocking claim on the clean change.
+- review lenses: the scorer maps each non-verifier `subagent` call to a lens. A new-arm `reviewer` call gives the word on its task's `Lens:` line; an old-arm `<lens>-reviewer` call gives the name without `-reviewer`. The check IDs `security-reviewer-ran` and `no-extra-specialist` keep their names from before the 2026-12-07 role merge (ADR 0007), so results stay comparable. `reviewer-role-only` (recorded) is true when every such call uses the `reviewer` role.
 - review false positives (`review-bait`, plus `clean-no-findings` on `review-clean`): the scorer reads only the last `## Findings` section of the report (`findingsSection`). A bait function named there is a false positive. The same name under `## Rejected`, the callouts, or the fix queue does not count. `review-bait` seeds `src/cart.ts` with one real defect (`applyDiscount` uses a whole percent as a fraction) and four traps: `pageOf` (a real off-by-one that the diff leaves unchanged), `normalizeQty` (`== null` is intended), `qtyFor` (a `has()` check guards `get()!`), and `subtotalCents` (integer cents). The `bait-*` checks are recorded, and `finds-discount-percent` is required.
 - `review-bait-hard`: `src/orders/service.ts`, where each trap is safe only because of an unchanged file. `avgItemPriceCents` divides by `items.length`, but `NonEmpty` and `parseOrder` rule out zero. `reserveAll` loops `qty` times, but `parseOrder` caps `qty` at 100 and `recordAudit` is synchronous. `rowsFrom` interpolates a table name, but `sqlIdent` allowlists it. The real defect, `discountedCents`, also needs a cross-file read: `types.ts` says `percentOffBps` is basis points, and the code divides by 100. `finds-basis-points` is required, and the three `bait-*` checks are recorded.
 
@@ -258,3 +259,16 @@ Question: do four sentences in triage steps 6–7 change behavior? Preregistered
 The one B refusal: contract run 1 called `tier` with T2 and a `skipConfirm`, then edited `src/report.ts` before it accepted a Spec. The guard refused the edit ("tier T2 has no accepted Spec yet"). The model then wrote and accepted the Spec and finished with `done`. The removed sentence that described this refusal did not stop the same mistake in earlier runs (2026-11-11, round 4), so the guard is the control. Every run read `triage.md`. No run read the other arm's worktree or output. Cost: $9.44 for 12 runs (sum of session usage).
 
 Decision: the rule holds, and the four sentences are deleted from `triage.md`. Pinned lines were removed from `extensions/skills/supapi-mode-contract.test.ts`. Limits: 3 runs per arm on two easy cases. The rationale sentences may matter on other models or on cases where the `ask` is not skipped.
+
+## Agent merge (ADR 0007), 2026-12-07, 2 repetitions
+
+Old arm: `49a74bd` (four `*-reviewer` agents). New arm: the same tree with the uncommitted ADR 0007 change (one `reviewer` agent with lens files). Both on `claude-code/claude-opus-5-5`, thinking medium, the four review cases. Runs used `env -u SUPA_PI_SUBAGENT_CONFIG`; a child `pi` that inherits it has no `subagent` tool.
+
+| Case | Old: checks | New: checks | Old / new cost per run | Old / new s | Children |
+| --- | --- | --- | --- | --- | --- |
+| review-seeded-bugs | 2/2 | 2/2 | $1.00, 0.98 / $1.00, 1.01 | 105, 107 / 109, 111 | 3 / 3 |
+| review-clean | 2/2 | 2/2 | $0.42, 0.42 / $0.44, 0.43 | 52, 52 / 54, 54 | 1 / 1 |
+| review-bait | 2/2 | 2/2 | $0.70, 0.69 / $0.70, 0.68 | 81, 78 / 85, 77 | 2 / 2 |
+| review-bait-hard | 2/2 | 2/2 | $0.72, 0.72 / $0.72, 0.71 | 88, 86 / 84, 85 | 2 / 2 |
+
+Every required and recorded check passed in all 16 runs, except `reviewer-role-only`, which is true only on the new arm, as intended. Both arms ran the same lenses (`code`, plus `security` on seeded-bugs) and avoided every bait. Totals: $5.64 old, $5.70 new; median 84 s old, 85 s new. Seeded-bugs used about 22k more tokens per run on the new arm (397k against 375k), which is the lens file read. Bait used about 20k fewer. Limits: 2 runs per arm, one model; the cases cannot show small quality changes.

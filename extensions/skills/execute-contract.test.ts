@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..", "..");
@@ -51,9 +51,18 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
     );
   });
 
-  it("reviews a Spec with two spec-reviewers and records the decision", () => {
+  it("reviews a Spec with two spec-lens reviewers and records the decision", () => {
     const text = playbook();
-    expect(text).toContain("agent `spec-reviewer`");
+    expect(text).toContain("agent `reviewer`");
+    expect(text).toContain(
+      "`Lens: spec (<absolute path to ../lenses/spec.md>)`",
+    );
+    expect(existsSync(join(root, "skills/supapi-mode/lenses/spec.md"))).toBe(
+      true,
+    );
+    expect(read("skills/supapi-mode/lenses/spec.md")).toContain(
+      "Submit exactly one result through `StructuredOutput` with only `findings` and `questions`",
+    );
     expect(text).toContain("../schemas/spec-review.schema.json");
     expect(text).toContain("`spec_log` `review`");
     expect(text).toContain("At most two review rounds per Spec");

@@ -4,12 +4,7 @@
   "properties": {
     "reviewer": {
       "type": "string",
-      "enum": [
-        "code-reviewer",
-        "security-reviewer",
-        "database-reviewer",
-        "performance-reviewer"
-      ]
+      "enum": ["code", "security", "database", "performance"]
     },
     "verdict": {
       "type": "string",

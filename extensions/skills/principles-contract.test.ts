@@ -98,10 +98,14 @@ describe("principles contract (wiring, not model adherence)", () => {
       "utf8",
     );
     expect(investigation).toContain("The main session owns research dispatch");
-    expect(investigation).toContain('agent: "researcher"');
+    expect(investigation).toContain('agent: "explorer"');
+    expect(investigation).toContain('model: "claude-code/claude-opus-5-5"');
+    expect(investigation).toContain(
+      "## Sources (kept and dropped, with reasons)",
+    );
     expect(investigation).toContain("fresh task-only child");
     expect(investigation).toContain(
-      "search the repository directly in the main session without launching a researcher",
+      "search the repository directly in the main session without launching a research child",
     );
     expect(investigation).toContain(
       "Local checks already completed: [FINDINGS]",

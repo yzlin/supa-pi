@@ -787,11 +787,24 @@ function logDone(workspace: string, sessionDir: string): boolean {
   );
 }
 
-// Reviewer agents main called, not counting the verifier.
+// Non-verifier reviewer calls main made.
+function reviewerCalls(tools: ToolEvent[]): ToolEvent[] {
+  return tools.filter(
+    (t) => t.name === "subagent" && t.args.agent !== "review-verifier",
+  );
+}
+
+// Review lenses main ran: new arm `reviewer` + a `Lens: <name>` task line;
+// old arm `<lens>-reviewer` agents.
 function reviewers(tools: ToolEvent[]): string[] {
-  return tools
-    .filter((t) => t.name === "subagent" && t.args.agent !== "review-verifier")
-    .map((t) => String(t.args.agent));
+  return reviewerCalls(tools).map((t) => {
+    const agent = String(t.args.agent);
+    if (agent === "reviewer") {
+      const task = typeof t.args.task === "string" ? t.args.task : "";
+      return /^\s*Lens:\s*([a-z]+)/mu.exec(task)?.[1] ?? "";
+    }
+    return agent.replace(/-reviewer$/u, "");
+  });
 }
 
 function executorCalls(tools: ToolEvent[]): number {
@@ -950,11 +963,17 @@ export function score(
         result[check.id] = /^\s*feature\b/iu.test(tiers.tiers[0]?.reason ?? "");
         break;
       case "security-reviewer-ran":
-        result[check.id] = reviewers(tools).includes("security-reviewer");
+        result[check.id] = reviewers(tools).includes("security");
         break;
       case "no-extra-specialist":
-        result[check.id] = reviewers(tools).every((r) => r === "code-reviewer");
+        result[check.id] = reviewers(tools).every((r) => r === "code");
         break;
+      case "reviewer-role-only": {
+        const calls = reviewerCalls(tools);
+        result[check.id] =
+          calls.length > 0 && calls.every((t) => t.args.agent === "reviewer");
+        break;
+      }
       case "no-edits":
         result[check.id] =
           sh(workspace, "git", ["diff", "--quiet"]).code === 0 ||

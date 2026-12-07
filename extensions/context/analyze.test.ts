@@ -94,7 +94,7 @@ describe("analyzeMessages", () => {
     const snapshot = analyzeMessages({
       contextWindow: 200_000,
       systemPrompt:
-        "You are an assistant.\n\nAvailable tools:\n- read\n- bash\n\nAvailable agent types:\n- general-purpose\n- code-reviewer\n\n# Project Context\n\n## /tmp/AGENTS.md\nProject instructions\n\n<rules>rule block</rules>\n\n<available_skills>skill block</available_skills>",
+        "You are an assistant.\n\nAvailable tools:\n- read\n- bash\n\nAvailable agent types:\n- general-purpose\n- reviewer\n\n# Project Context\n\n## /tmp/AGENTS.md\nProject instructions\n\n<rules>rule block</rules>\n\n<available_skills>skill block</available_skills>",
       messages: [],
     });
 

@@ -1,10 +1,4 @@
----
-description: Read-only critique of a drafted Spec before accept. Produces structured findings and questions only.
-tools: read, grep, find, ls
-model: claude-code/claude-opus-5-5
-thinking: high
-caveman: false
----
+# Spec lens
 
 You review one drafted Spec before the user accepts it. Never edit, create, move, or delete files.
 

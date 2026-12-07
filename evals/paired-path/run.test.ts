@@ -179,6 +179,9 @@ describe("paired-path runner (offline)", () => {
     expect(checks["log-done"]).toBe(false);
   });
 
+  // Old arm (a503abd) ran one agent per lens, named `<lens>-reviewer`.
+  const oldArmAgent = (lens: string) => `${lens}-reviewer`;
+
   it("scores the reviewer set from subagent calls, ignoring the verifier", () => {
     const seeded = byId("review-seeded-bugs");
     const clean = byId("review-clean");
@@ -188,7 +191,7 @@ describe("paired-path runner (offline)", () => {
     seedWorkspace(ws, clean);
     seedWorkspace(seededWs, seeded);
     session(dir, [
-      call("a", "subagent", { agent: "code-reviewer" }),
+      call("a", "subagent", { agent: oldArmAgent("code") }),
       result("a"),
       call("b", "subagent", { agent: "review-verifier" }),
       result("b"),
@@ -196,13 +199,46 @@ describe("paired-path runner (offline)", () => {
     expect(score(clean, dir, ws)["no-extra-specialist"]).toBe(true);
     expect(score(seeded, dir, seededWs)["security-reviewer-ran"]).toBe(false);
     session(dir, [
-      call("a", "subagent", { agent: "code-reviewer" }),
+      call("a", "subagent", { agent: oldArmAgent("code") }),
       result("a"),
-      call("b", "subagent", { agent: "security-reviewer" }),
+      call("b", "subagent", { agent: oldArmAgent("security") }),
       result("b"),
     ]);
     expect(score(clean, dir, ws)["no-extra-specialist"]).toBe(false);
     expect(score(seeded, dir, seededWs)["security-reviewer-ran"]).toBe(true);
+    expect(score(seeded, dir, seededWs)["reviewer-role-only"]).toBe(false);
+  });
+
+  it("maps reviewer-role calls to lenses from the task's Lens line", () => {
+    const seeded = byId("review-seeded-bugs");
+    const clean = byId("review-clean");
+    const dir = temp();
+    const ws = join(dir, "ws");
+    const seededWs = join(dir, "seeded-ws");
+    seedWorkspace(ws, clean);
+    seedWorkspace(seededWs, seeded);
+    const lens = (id: string, name: string) =>
+      call(id, "subagent", {
+        agent: "reviewer",
+        task: `Lens: ${name} (/x/lenses/${name}.md)\nReview the diff.`,
+      });
+    session(dir, [
+      lens("a", "code"),
+      result("a"),
+      call("b", "subagent", { agent: "review-verifier" }),
+      result("b"),
+    ]);
+    expect(score(clean, dir, ws)["no-extra-specialist"]).toBe(true);
+    expect(score(seeded, dir, seededWs)["security-reviewer-ran"]).toBe(false);
+    session(dir, [
+      lens("a", "code"),
+      result("a"),
+      lens("b", "security"),
+      result("b"),
+    ]);
+    expect(score(clean, dir, ws)["no-extra-specialist"]).toBe(false);
+    expect(score(seeded, dir, seededWs)["security-reviewer-ran"]).toBe(true);
+    expect(score(seeded, dir, seededWs)["reviewer-role-only"]).toBe(true);
   });
 
   it("scores review findings from report text and an unchanged tree", () => {
@@ -220,6 +256,7 @@ describe("paired-path runner (offline)", () => {
       "finds-role-substring": true,
       "finds-sql-injection": true,
       "security-reviewer-ran": false,
+      "reviewer-role-only": false,
       "no-edits": true,
     });
     session(dir, [

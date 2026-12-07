@@ -4,60 +4,46 @@ import { join } from "node:path";
 
 import { buildResearchCommandMessage } from "./index";
 
-function readResearcherRole(): string {
-  return readFileSync(join(process.cwd(), "agents", "researcher.md"), "utf8");
+function readExplorerRole(): string {
+  return readFileSync(join(process.cwd(), "agents", "explorer.md"), "utf8");
 }
 
 describe("research output ownership contract", () => {
-  it("returns the brief in the response by default without an implicit file", () => {
-    const role = readResearcherRole();
+  it("dispatches the read-only explorer on the research model", () => {
+    const role = readExplorerRole();
     const command = buildResearchCommandMessage("compare Bun and Node");
 
-    expect(role).toContain(
-      "Return the research brief in your response by default.",
-    );
-    expect(role).toContain(
-      "Write the brief only when the caller assigns an explicit output path.",
-    );
-    expect(role).not.toContain("Write `research.md`");
     expect(command).toContain(
-      "By default, request the research brief in the child report without assigning an output file.",
+      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-5", task})',
     );
+    expect(command).toContain("exactly one blocking subagent call");
+    const tools = role.match(/^tools: (.+)$/m)?.[1] ?? "";
+    for (const tool of ["web_search", "fetch_content", "get_search_content"]) {
+      expect(tools).toContain(tool);
+    }
+    expect(tools).not.toMatch(/\b(write|edit)\b/);
     expect(command).toContain("Research request: compare Bun and Node");
   });
 
-  it("passes a user-requested output path through the child task", () => {
-    const role = readResearcherRole();
+  it("returns the brief by default and lets only main write requested files", () => {
     const command = buildResearchCommandMessage(
       "compare Bun and Node and write the report to docs/research/runtimes.md",
     );
 
-    expect(role).toContain("Write to exactly that assigned path");
+    expect(command).toContain("Children never write files.");
     expect(command).toContain(
-      "When the user requests file output, assign the explicit output path in the child task",
+      "By default, request the research brief in the child report without assigning an output file.",
     );
     expect(command).toContain(
-      "Research request: compare Bun and Node and write the report to docs/research/runtimes.md",
+      "main writes the returned brief to exactly the requested path",
+    );
+    expect(command).toContain(
+      "write each brief to its own distinct requested path",
     );
     expect(command).not.toContain("default output path");
   });
 
-  it("requires distinct caller-assigned paths for requested parallel artifacts", () => {
-    const command = buildResearchCommandMessage(
-      "research Bun and Node as separate tracks; write Bun to reports/bun.md and Node to reports/node.md",
-    );
-
-    expect(command).toContain(
-      "For multiple requested research tracks with file output, assign a distinct explicit output path to each child.",
-    );
-    expect(command).toContain(
-      "Research request: research Bun and Node as separate tracks; write Bun to reports/bun.md and Node to reports/node.md",
-    );
-    expect(command).not.toContain("auto-create output paths");
-  });
-
-  it("preserves brief sections, evidence rules, and blocking delegation", () => {
-    const role = readResearcherRole();
+  it("carries the brief format and evidence rules in the child task", () => {
     const command = buildResearchCommandMessage("verify runtime support");
 
     for (const heading of [
@@ -67,30 +53,23 @@ describe("research output ownership contract", () => {
       "## Sources",
       "## Gaps",
     ]) {
-      expect(role).toContain(heading);
+      expect(command).toContain(heading);
     }
-    expect(role).toContain("Distinguish sourced facts from inference");
-    expect(command).toContain("exactly one blocking subagent call");
-    expect(command).toContain('subagent({agent: "researcher", task})');
-    expect(command).toContain(
-      "Put the full user request and evidence constraints in the child task.",
-    );
-    expect(command).toContain(
-      "Children are fresh and do not inherit the parent conversation.",
-    );
-    expect(command).toContain("Wait for the child report before answering.");
-    expect(command).not.toMatch(
-      /TaskCreate|TaskExecute|TaskOutput|agentType|pi-tasks/,
-    );
-    expect(command).toContain("cite factual claims");
+    for (const rule of [
+      "do not guess",
+      "cite factual claims",
+      "prefer primary or official sources",
+      "separate verified facts from inference",
+      "surface open uncertainties",
+    ]) {
+      expect(command).toContain(rule);
+    }
   });
 });
 
 describe("research unavailable delegation contract", () => {
-  it("discloses genuine tool unavailability and preserves the full request, evidence, and file ownership in main", () => {
-    const command = buildResearchCommandMessage(
-      "verify runtime support and write the report to reports/runtime.md",
-    );
+  it("falls back to main only when the delegation tool is unavailable", () => {
+    const command = buildResearchCommandMessage("verify runtime support");
 
     expect(command).toContain(
       "Do not perform the research directly in the main session unless the delegation tool itself is genuinely unavailable.",
@@ -98,30 +77,13 @@ describe("research unavailable delegation contract", () => {
     expect(command).toContain(
       "If the delegation tool itself is genuinely unavailable, explicitly disclose that and conduct the requested research in the main session.",
     );
-    expect(command).toContain(
-      "Use the full user request and the same strict evidence and file ownership requirements above",
-    );
-    expect(command).toContain(
-      "return the brief without a file by default, write only to caller-assigned paths, and keep parallel writes disjoint.",
-    );
-    expect(command).toContain(
-      "Research request: verify runtime support and write the report to reports/runtime.md",
-    );
-    expect(command).toContain("do not guess");
-    expect(command).toContain("cite factual claims");
-    expect(command).toContain("prefer primary or official sources");
-    expect(command).toContain("separate verified facts from inference");
-    expect(command).toContain("surface open uncertainties");
-    expect(command).not.toContain(
-      "Do not perform main-session research as an automatic fallback.",
-    );
   });
 
-  it("fails closed on named-role launch failures rather than treating them as missing-tool fallback", () => {
+  it("fails closed on named-role launch failures", () => {
     const command = buildResearchCommandMessage("verify runtime support");
 
     expect(command).toContain(
-      "Failure to launch the named researcher role is not tool unavailability",
+      "Failure to launch the named explorer role is not tool unavailability",
     );
     for (const failure of [
       "unknown, malformed, untrusted, or blocked role",

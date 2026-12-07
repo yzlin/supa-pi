@@ -20,6 +20,7 @@ import {
   CORE_EVAL_BASE_PROMPT,
   type EvalCase,
   type EvalCorpus,
+  isReviewLensPath,
   loadPromptPair,
   type PromptPair,
   parseCorpus,
@@ -415,7 +416,11 @@ export async function changedPromptPaths(
     "skills/context-docs/SKILL.md",
     "AGENTS.global.md",
   ];
-  const pathspecs = ["agents", ...supportedFiles];
+  const pathspecs = [
+    "agents",
+    "skills/review-orchestration/lenses",
+    ...supportedFiles,
+  ];
   const outputs = await Promise.all([
     gitOutput(repositoryRoot, [
       "diff",
@@ -442,6 +447,8 @@ export async function changedPromptPaths(
         .filter(
           (path) =>
             supportedFiles.includes(path) ||
+            (isReviewLensPath(path) &&
+              existsSync(resolve(repositoryRoot, path))) ||
             (path.startsWith("agents/") &&
               path.endsWith(".md") &&
               existsSync(resolve(repositoryRoot, path))),

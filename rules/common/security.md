@@ -63,7 +63,7 @@ An explicit, scoped user request that names the LOCAL implementation authorizes 
 If a security issue is found:
 1. Stop the affected unsafe work.
 2. Report critical findings immediately.
-3. Use **security-reviewer** agent when the active workflow requires specialist review.
+3. Use `/review` with the `security` lens when the active workflow requires specialist review.
 4. Fix critical issues before resuming affected work, unless an authorized reviewer documents a different disposition.
 5. Independent, demonstrably safe work may continue.
 6. If independence is unclear, pause the affected work and ask for clarification.

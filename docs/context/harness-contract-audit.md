@@ -86,6 +86,8 @@ At initial audit time, the repository inventory contained **17 agent definitions
 
 ### Historical disposition inventory
 
+> Note (2026-12-07): ADR 0007 merged `code-reviewer`, `security-reviewer`, `database-reviewer`, `performance-reviewer`, and `spec-reviewer` into one `reviewer` agent with lens files, and `researcher` into `explorer`. The rows below are the audit-time record.
+
 This table preserves the initial audit disposition. Names resolve under `agents/`, `skills/`, `prompts/`, or `rules/` as indicated. **KEEP** meant no justified removal in that bounded pass, not proof that wording can never improve. The seven completed implementation slices are recorded separately below.
 
 | Surface | Audited disposition | Ownership retained |
