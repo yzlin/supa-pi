@@ -62,6 +62,17 @@ While a child runs, copy its printed command into another terminal:
 pi --attach-subagent <run-id>
 ```
 
+Inside Rex (`REX_BLOCK` set), the card's attach command is also an OSC 8 link,
+`pi-subagent://attach/<run-id>?block=<rex-block>`. Clicking it opens the attach
+command in a Rex float over the parent's window. Rex 1.0.2 sends no
+`terminal.url_clicked` event for printed links, so macOS must route the scheme:
+`setup.sh` runs `scripts/install-subagent-link.sh` on macOS when `rex` is on
+PATH (rerun it after moving the repo or reinstalling `bun`, `pi`, `node`, or
+`rex`). It rebuilds and re-registers `~/Applications/Pi Subagent Link.app`, which
+runs `rex-link.ts`. The handler
+accepts only the exact link shape. Rex asks before opening app links unless
+Settings › Terminal › Links › "Links that open apps" is set to always.
+
 `--attach-subagent=<run-id>` also works. The installed Pi must load this Extension
 and use the same `PI_CODING_AGENT_DIR` as the parent (default `~/.pi/agent`). The
 wrapper searches exact run IDs across parent-hash evidence directories, reads

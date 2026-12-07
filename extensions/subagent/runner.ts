@@ -41,6 +41,7 @@ import {
   type ChildResult,
 } from "./protocol";
 import type { JsonValue } from "./protocol";
+import { attachUrl } from "./rex-link";
 import { checkAbort, withSessionSlot } from "./scheduler";
 import { providerExtensions, selectSettings } from "./settings";
 export interface SubagentParams {
@@ -68,6 +69,8 @@ export interface SubagentUpdate {
   status: "queued" | "running";
   text: string;
   attachCommand?: string;
+  /** Clickable pi-subagent:// link; set only inside Rex. */
+  attachUrl?: string;
 }
 export interface RunOptions {
   signal?: AbortSignal;
@@ -352,6 +355,7 @@ export async function runSubagent(
         return result;
       };
       const attachCommand = `pi --attach-subagent ${runId}`;
+      const attachLink = attachUrl(runId);
       const invocation =
         config.agent?.skills === false || Array.isArray(config.agent?.skills)
           ? [
@@ -515,6 +519,7 @@ export async function runSubagent(
             status: "running",
             text: pane,
             attachCommand,
+            ...(attachLink ? { attachUrl: attachLink } : {}),
           });
           checkAbort(signal);
           const dead = await requireTmux(

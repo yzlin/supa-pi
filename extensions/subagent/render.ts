@@ -3,6 +3,7 @@ import { stripVTControlCharacters } from "node:util";
 import { truncateToVisualLines } from "@earendil-works/pi-coding-agent";
 import {
   type Component,
+  hyperlink,
   truncateToWidth,
   visibleWidth,
   wrapTextWithAnsi,
@@ -42,6 +43,7 @@ interface Update {
   status: "queued" | "running";
   text: string;
   attachCommand?: string;
+  attachUrl?: string;
 }
 interface Final {
   runId: string;
@@ -174,6 +176,12 @@ function headerLines(
   return [head, task];
 }
 
+function attachText(command: string, url: string | undefined): string {
+  const text = safe(command);
+  // safe() strips the ESC/BEL that could end the OSC 8 sequence early.
+  return url ? hyperlink(text, safe(url)) : text;
+}
+
 function contentText(result: ResultLike): string {
   return safe(
     (result.content ?? [])
@@ -250,7 +258,12 @@ export function renderSubagentResult(
               `${theme.fg("dim", "  │ ")}${theme.fg(index === tail.length - 1 ? "accent" : "toolOutput", row)}`,
           ),
           ...(update.attachCommand
-            ? [theme.fg("dim", `  attach: ${safe(update.attachCommand)}`)]
+            ? [
+                theme.fg(
+                  "dim",
+                  `  attach: ${attachText(update.attachCommand, update.attachUrl)}`,
+                ),
+              ]
             : []),
         ];
       },

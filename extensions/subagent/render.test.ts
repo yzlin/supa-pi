@@ -64,6 +64,27 @@ test("running card shows identity, task, newest pane lines, and attach", () => {
   expect(lines.map((line) => visibleWidth(line))).toEqual(lines.map(() => 80));
 });
 
+test("running card links the attach command when a Rex link exists", () => {
+  const { lines, text } = card(
+    {
+      content: [],
+      details: {
+        runId: "run",
+        status: "running",
+        text: "work",
+        attachCommand: "pi --attach-subagent run",
+        attachUrl: "pi-subagent://attach/run?block=b",
+      },
+    },
+    { expanded: false, isPartial: true },
+  );
+  expect(text).toContain("attach: pi --attach-subagent run");
+  expect(lines.join("\n")).toContain(
+    "\u001B]8;;pi-subagent://attach/run?block=b\u001B\\pi --attach-subagent run\u001B]8;;\u001B\\",
+  );
+  expect(lines.map((line) => visibleWidth(line))).toEqual(lines.map(() => 80));
+});
+
 test("queued card shows status without a body", () => {
   const { text } = card(
     { content: [], details: { runId: "run", status: "queued", text: "wait" } },

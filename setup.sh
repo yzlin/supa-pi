@@ -227,6 +227,14 @@ link_file "$SCRIPT_DIR/scripts/pi-skill.ts" "$HOME/.local/bin/pi-skill" "pi-skil
 link_file "$SCRIPT_DIR/scripts/completions/_pi-skill" "$HOME/.config/zsh/functions/_pi-skill" "pi-skill zsh completion"
 echo ""
 
+# Clickable subagent attach links need a macOS handler; only useful inside Rex.
+if [ "$(uname)" = "Darwin" ] && command -v rex >/dev/null 2>&1; then
+  "$SCRIPT_DIR/scripts/install-subagent-link.sh"
+else
+  echo "Rex not found — skipping pi-subagent:// link handler"
+fi
+echo ""
+
 link_dir_section "agents" "$SCRIPT_DIR/agents" "$PI_AGENT_DIR/agents"
 link_dir_section "prompts" "$SCRIPT_DIR/prompts" "$PI_AGENT_DIR/prompts"
 link_dir_section "rules" "$SCRIPT_DIR/rules" "$PI_AGENT_DIR/rules"
