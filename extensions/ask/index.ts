@@ -31,7 +31,7 @@ import {
   visibleConversationText,
 } from "./item-references";
 import { createAskEnvelope } from "./response";
-import { visibleContextError } from "./visible-context";
+import { checkVisibleContext, withContext } from "./visible-context";
 
 export { getRenderOptions } from "../shared/ask-ui/dialog";
 
@@ -405,13 +405,17 @@ export default function ask(pi: ExtensionAPI): void {
         );
       }
       const branch = ctx.sessionManager?.getBranch?.();
+      let inputs = validation.questions;
       if (branch) {
-        const contextError = visibleContextError(validation.questions, branch);
-        if (contextError) {
-          return errorResult(contextError);
+        const check = checkVisibleContext(inputs, branch);
+        if (check.kind === "refuse") {
+          return errorResult(check.error);
+        }
+        if (check.kind === "show") {
+          inputs = withContext(inputs, check.context);
         }
         const problems = findUndefinedItemReferences(
-          validation.questions,
+          inputs,
           visibleConversationText(branch),
         );
         if (problems.length > 0) {
@@ -419,7 +423,7 @@ export default function ask(pi: ExtensionAPI): void {
         }
       }
 
-      const questions = validation.questions.map(normalizeQuestion);
+      const questions = inputs.map(normalizeQuestion);
       const result = await showAskDialog(ctx.ui, questions, signal);
 
       // Hosts that cannot show custom UI (e.g. subagent children) resolve

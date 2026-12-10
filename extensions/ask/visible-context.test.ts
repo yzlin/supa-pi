@@ -60,6 +60,69 @@ function assistant(text?: string) {
   };
 }
 
+const bareAssistant = {
+  type: "message",
+  message: {
+    role: "assistant",
+    content: [{ type: "toolCall", name: "ask", arguments: {} }],
+  },
+};
+
+// Header bytes of a real Anthropic signature from session 01a2586e; the kind
+// tag ("thinking" or "narration") sits near the start.
+function signature(kind: "thinking" | "narration"): string {
+  const header = Buffer.from([
+    0x08,
+    0x04,
+    0x12,
+    0x8a,
+    0x0e,
+    0x0a,
+    0x11,
+    0x08,
+    0x14,
+    0x18,
+    0x02,
+    0x38,
+    0x01,
+    0x42,
+    kind.length,
+  ]);
+  return Buffer.concat([
+    header,
+    Buffer.from(kind, "latin1"),
+    Buffer.from([0x12, 0x0c, 0x95, 0x4b, 0x4b, 0xdb]),
+  ]).toString("base64");
+}
+
+function narratedAssistant() {
+  return {
+    type: "message",
+    message: {
+      role: "assistant",
+      content: [
+        {
+          type: "thinking",
+          thinking: "Some private reasoning about guard rewrites.",
+          thinkingSignature: signature("thinking"),
+        },
+        {
+          type: "thinking",
+          thinking:
+            "The detect job costs about 4 billed minutes per push and needs 3 guard rewrites.",
+          thinkingSignature: signature("narration"),
+        },
+        { type: "toolCall", name: "ask", arguments: {} },
+      ],
+    },
+  };
+}
+
+function promptOf(value: unknown): string | undefined {
+  return (value as { details: { questions: { prompt: string }[] } }).details
+    .questions[0]?.prompt;
+}
+
 const toolResult = {
   type: "message",
   message: { role: "toolResult", content: [{ type: "text", text: "ok" }] },
@@ -104,10 +167,10 @@ function textOf(value: unknown): string | undefined {
 }
 
 describe("ask visible context", () => {
-  it("refuses an ask whose reply has no visible text", async () => {
+  it("refuses an ask whose reply has no text and no thinking", async () => {
     const { value, opened } = await execute(
       COSTS_ASK,
-      branchEndingWith(assistant()),
+      branchEndingWith(bareAssistant),
     );
     expect(opened).toBe(false);
     expect(value).toMatchObject({
@@ -121,40 +184,32 @@ describe("ask visible context", () => {
     });
   });
 
-  // Session 01a1ca6f: the agent put its explanation in thinking four times in a
-  // row, because the refusal never said thinking is hidden from the user.
-  it("says the explanation went to hidden thinking when only thinking has it", async () => {
-    const { value } = await execute(COSTS_ASK, branchEndingWith(assistant()));
-    expect(value).toMatchObject({
-      content: [
-        {
-          type: "text",
-          text: expect.stringContaining("is in a thinking block"),
-        },
-      ],
-    });
-  });
-
-  it("omits the thinking hint when the reply has no thinking", async () => {
-    const bare = {
-      type: "message",
-      message: {
-        role: "assistant",
-        content: [{ type: "toolCall", name: "ask", arguments: {} }],
-      },
-    };
+  // Session 01a2586e: Opus wrote its user-facing summary in a "narration"
+  // thinking block (hidden by hideThinkingBlock); the guard refused twice and
+  // the user only saw "Cancelled". Now the dialog shows that narration.
+  it("opens with the narration block as context when the reply has no text", async () => {
     const { value, opened } = await execute(COSTS_ASK, [
       ...branchEndingWith(assistant("note")).slice(0, -1),
-      bare,
+      narratedAssistant(),
     ]);
-    expect(opened).toBe(false);
-    const text = textOf(value);
-    expect(text).toContain("this reply has no visible text");
-    expect(text).not.toContain("thinking block");
+    expect(opened).toBe(true);
+    const prompt = promptOf(value);
+    expect(prompt).toStartWith("The detect job costs about 4 billed minutes");
+    expect(prompt).not.toContain("private reasoning");
+    expect(prompt).toContain(COSTS_ASK.questions[0]?.prompt);
+  });
+
+  it("falls back to the latest thinking block when none is tagged narration", async () => {
+    const { value, opened } = await execute(
+      COSTS_ASK,
+      branchEndingWith(assistant()),
+    );
+    expect(opened).toBe(true);
+    expect(promptOf(value)).toStartWith("The detect job costs 4 min per push.");
   });
 
   it("tells the agent to stop calling ask on a repeat refusal in the same turn", async () => {
-    const first = await execute(COSTS_ASK, branchEndingWith(assistant()));
+    const first = await execute(COSTS_ASK, branchEndingWith(bareAssistant));
     const firstText = textOf(first.value);
     expect(firstText).not.toContain("do not call ask again");
 
@@ -167,26 +222,26 @@ describe("ask visible context", () => {
       },
     };
     const second = await execute(COSTS_ASK, [
-      ...branchEndingWith(assistant()),
+      ...branchEndingWith(bareAssistant),
       refusal,
-      assistant(),
+      bareAssistant,
     ]);
     expect(second.opened).toBe(false);
     expect(textOf(second.value)).toContain("do not call ask again");
 
     // A new user message starts a new turn, so the count resets.
     const nextTurn = await execute(COSTS_ASK, [
-      ...branchEndingWith(assistant()),
+      ...branchEndingWith(bareAssistant),
       refusal,
       { type: "message", message: { role: "user", content: "continue" } },
-      assistant(),
+      bareAssistant,
     ]);
     expect(textOf(nextTurn.value)).not.toContain("do not call ask again");
   });
 
   it("refuses when only earlier tool calls in the same reply have results", async () => {
     const { opened } = await execute(COSTS_ASK, [
-      ...branchEndingWith(assistant()),
+      ...branchEndingWith(bareAssistant),
       toolResult,
     ]);
     expect(opened).toBe(false);
@@ -218,7 +273,7 @@ describe("ask visible context", () => {
     };
     const { opened } = await execute(
       withPreview,
-      branchEndingWith(assistant()),
+      branchEndingWith(bareAssistant),
     );
     expect(opened).toBe(true);
   });

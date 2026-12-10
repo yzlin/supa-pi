@@ -136,9 +136,15 @@ Multi-select questions may include option previews. They still omit the custom-a
 
 Validation failures return a cancelled error envelope and do not open UI.
 
-## No-visible-text refusal
+## No-visible-text check
 
-Before the numbered-item check, `ask` refuses a request when the assistant message that holds the ask call has no visible text block and no option has a preview. `extensions/ask/visible-context.ts` owns the check. Earlier tool results in the same message are skipped to find that message. Progress notes from earlier in the turn do not count, because they rarely carry the findings the question depends on. The refusal returns a cancelled error envelope without opening UI. Its message tells the model to write the findings, numbers, or tradeoffs in the same reply, then ask again, or to put each option's detail in its preview.
+Before the numbered-item check, `ask` inspects the assistant message that holds the ask call, when no option has a preview. `extensions/ask/visible-context.ts` owns the check. Earlier tool results in the same message are skipped to find that message. Progress notes from earlier in the turn do not count, because they rarely carry the findings the question depends on.
+
+- The message has a text block: the ask opens unchanged.
+- The message has no text block but has thinking: the ask opens, and the dialog shows that thinking above the first question's prompt. It uses the blocks whose Anthropic signature carries the `narration` tag; when none does, it uses the latest thinking block. The tag is read from the opaque signature header, which is undocumented, so a miss only drops to the fallback. The numbered-item check then counts this context as seen.
+- The message has neither: `ask` refuses with a cancelled error envelope without opening UI. The message tells the model to write the findings, numbers, or tradeoffs in the same reply, then ask again, or to put each option's detail in its preview. A repeat refusal in the same turn tells it to stop calling ask and ask in plain text.
+
+Why thinking is shown instead of refused: in session `01a2586e`, Opus wrote its user-facing summary in `narration` thinking blocks, which `hideThinkingBlock` hides. Across sessions from 2026-11-25, 108 of 116 refusals had such a block, and 28 turns ended in two refusals and a plain-text question; the refusal hint did not change where the model wrote.
 
 Origin: session `01a1ab6c` asked "New evidence: …", "Given those costs, …", and, after the user replied "what costs? you didn't show me", "With those costs shown: …". All three had empty text, and the findings were only in hidden thinking. A replay over 707 asks from 14 days of sessions refused 121 (17%). The user chose this strict rule over narrower ones with fewer refusals; each refusal costs one retry.
 
