@@ -50,10 +50,21 @@ describe("agent prompt contracts", () => {
     );
 
     expect(lens("performance")).toContain("## Measure-first standard");
+
+    const motion = lens("motion");
+    expect(motion).toContain("**Should it animate:**");
+    expect(motion).toContain("**Interruptibility:**");
+    expect(motion).toContain("**Accessibility:**");
   });
 
   it("gives every code-review lens a callout list", () => {
-    for (const name of ["code", "security", "database", "performance"]) {
+    for (const name of [
+      "code",
+      "security",
+      "database",
+      "performance",
+      "motion",
+    ]) {
       const text = lens(name);
       expect(text).toContain("## Callouts");
       expect(text).toContain(

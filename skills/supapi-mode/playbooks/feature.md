@@ -2,6 +2,8 @@
 
 You own the design and its proof. Name the data shape before you write logic.
 
+When the work touches UI or motion, read `../references/ui-skills.md` next to this file; it names the skill each step below loads. At T2, name those build and verify skills in the Spec's units and Done Criteria, because `execute` does not read the reference.
+
 1. Learn the affected subsystem: read the code, its tests, and the docs the context map routes you to. Keep the reading sized as in the `investigation` Playbook step 2.
 2. Name the data shape and its organizing structure: a state machine over scattered booleans, a table over branching, a typed model over repeated shape assumptions.
 3. When the shape crosses a function or module boundary, sketch types, signatures, and module layout before implementation. Compare two or three shapes when no precedent exists in the codebase.

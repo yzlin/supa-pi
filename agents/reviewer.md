@@ -16,7 +16,7 @@ Write `why` and `change` prose in Plain report style per the `plain-report` skil
 
 When `StructuredOutput` is available, submit exactly one final result through it, matching the schema the caller supplied, and emit no assistant text afterward. When the schema has a `reviewer` field, set it to the lens name.
 
-When `StructuredOutput` is unavailable in a direct invocation, emit exactly one assistant response containing the result as JSON, without prose or a Markdown fence. For a code-review lens (`code`, `security`, `database`, `performance`) the object may contain only:
+When `StructuredOutput` is unavailable in a direct invocation, emit exactly one assistant response containing the result as JSON, without prose or a Markdown fence. For a code-review lens (`code`, `security`, `database`, `performance`, `motion`) the object may contain only:
 
 - `reviewer`: the lens name
 - `verdict`: `"correct"` or `"needs attention"`

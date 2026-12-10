@@ -5,7 +5,7 @@ import { join } from "node:path";
 const root = join(import.meta.dir, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const json = (path: string) => JSON.parse(read(path));
-const LENSES = ["code", "security", "database", "performance"];
+const LENSES = ["code", "security", "database", "performance", "motion"];
 
 describe("report-only review contract (wiring, not model adherence)", () => {
   it("reports only and hands fixing to the fix-review-findings Playbook", () => {
@@ -43,6 +43,12 @@ describe("report-only review contract (wiring, not model adherence)", () => {
     );
     expect(skill).toContain(
       "| `performance` | `benchmark(s)`, `perf`, `performance`, `profile`, `profiling`, `load-test(s)`, `k6`, `bundle`, `metrics`, `monitoring` | `*.bench.*`, `*.perf.*` |",
+    );
+    expect(skill).toContain(
+      "| `motion` | `animation(s)`, `animate`, `motion`, `transition(s)`, `gesture(s)`, `drawer(s)`, `sheet(s)`, `toast(s)`, `popover(s)`, `dialog(s)`, `modal(s)` | `*.css`, `*.scss` |",
+    );
+    expect(skill).toContain(
+      "`motion` also matches a diff whose added lines contain `@keyframes`",
     );
     expect(skill).toContain("Add no specialist the table does not match.");
     expect(skill).toContain(

@@ -9,6 +9,7 @@ You own the choice of Playbook and of how much process the job gets. Pick the ki
    | Playbook | Trigger |
    | --- | --- |
    | `improve-codebase-architecture` | `/improve-codebase-architecture`, or a request to survey the codebase or a subsystem for refactor, deepening, or testability opportunities. A question about one Module's design is an `investigation`. |
+   | `ui-polish` | A request to survey or polish an existing UI as a whole: audit the motion, find what should or should not animate, tone motion down, or make the app feel better. A defect in one component is a `bug-fix`; new UI is a `feature`. |
    | `investigation` | Read-only question with no failing behavior: how X works, why Y is shaped this way, should we do X or Y. A question about why something fails is not an investigation. |
    | `bug-fix` | Behavior that contradicts what the code, its tests, or its docs intend: reproduce, root-cause, fix, and verify. Includes a request to diagnose a failure or prove its root cause, with or without a fix. |
    | `feature` | New or changed behavior, including a change to behavior that tests or docs pin as intended, whatever the user calls it. |

@@ -20,6 +20,7 @@ const PLAYBOOKS = [
   "prototype",
   "refactoring",
   "triage",
+  "ui-polish",
 ];
 
 function read(path: string): string {
@@ -371,6 +372,43 @@ describe("supapi-mode hub contract (not model adherence)", () => {
     expect(alias).toContain("playbooks/improve-codebase-architecture.md");
     expect(read("skills/codebase-design/DESIGN-IT-TWICE.md")).toContain(
       'subagent({agent: "explorer", task})',
+    );
+  });
+
+  it("routes UI work through the ui-skills reference and a read-only ui-polish survey", () => {
+    const reference = "../references/ui-skills.md";
+    expect(existsSync(join(hubDir, "references", "ui-skills.md"))).toBe(true);
+    for (const name of ["feature", "bug-fix", "ui-polish"]) {
+      expect(read(`skills/supapi-mode/playbooks/${name}.md`)).toContain(
+        reference,
+      );
+    }
+    expect(read("skills/supapi-mode/playbooks/correct.md")).toContain(
+      "`DESIGN.md`",
+    );
+    const polish = read("skills/supapi-mode/playbooks/ui-polish.md");
+    const steps = [
+      "Never edit repository code here",
+      "1. Scope it.",
+      "2. Subtract first, with `remove-animations`",
+      "3. Survey the rest, sized as in the `investigation` Playbook step 2.",
+      "4. Merge the findings into one ranked table",
+      "5. Ask the user which rows to take",
+      "6. Stop at a plan",
+      "call the `tier` tool with tier 2 and reason `execute` first",
+      "run the `execute` Playbook",
+    ].map((step) => polish.indexOf(step));
+    expect(polish).toContain("`$TMPDIR/ui-polish/`");
+    expect(polish).not.toContain("report mode");
+    for (const [index, position] of steps.entries()) {
+      expect(position).toBeGreaterThan(-1);
+      if (index > 0) {
+        expect(position).toBeGreaterThan(steps[index - 1] ?? -1);
+      }
+    }
+    const triage = read("skills/supapi-mode/playbooks/triage.md");
+    expect(triage.indexOf("| `ui-polish` |")).toBeLessThan(
+      triage.indexOf("| `investigation` |"),
     );
   });
 });

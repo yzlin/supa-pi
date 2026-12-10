@@ -29,13 +29,14 @@ State the change's intent in one or two sentences from the user's message, commi
 
 Every reviewer is the `reviewer` agent run through one lens file in `lenses/` next to this file. Always run the `code` lens. Add a specialist lens when a changed path matches the table, or when the user names it. Add no specialist the table does not match. User-named lenses replace the automatic set.
 
-A word matches a directory name or a file name without its extensions, ignoring case: `auth` matches `auth/login.ts` and `src/auth.ts`, not `author.ts`.
+A word matches a directory name or a file name without its extensions, ignoring case: `auth` matches `auth/login.ts` and `src/auth.ts`, not `author.ts`. `motion` also matches a diff whose added lines contain `@keyframes`, `transition:`, `animation:`, `<motion.`, `useSpring`, or `withSpring`.
 
 | Lens | Words | Also matches |
 | --- | --- | --- |
 | `security` | `auth`, `permission(s)`, `middleware`, `webhook(s)`, `api`, `server`, `config`, `security`, `session(s)`, `cookie(s)`, `header(s)`, `redirect(s)` | `.env*` |
 | `database` | `db`, `database`, `migration(s)`, `schema`, `sql`, `supabase` | `*.sql` |
 | `performance` | `benchmark(s)`, `perf`, `performance`, `profile`, `profiling`, `load-test(s)`, `k6`, `bundle`, `metrics`, `monitoring` | `*.bench.*`, `*.perf.*` |
+| `motion` | `animation(s)`, `animate`, `motion`, `transition(s)`, `gesture(s)`, `drawer(s)`, `sheet(s)`, `toast(s)`, `popover(s)`, `dialog(s)`, `modal(s)` | `*.css`, `*.scss` |
 
 Use the `reviewer` agent's own model unless the user names models. When the user names several models, run each selected lens once per model.
 

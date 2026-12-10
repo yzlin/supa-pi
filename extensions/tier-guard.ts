@@ -9,7 +9,9 @@
  * Scope: only the current user turn, and only after a `read` of
  * `skills/supapi-mode/playbooks/triage.md` in it (greps and edits of the
  * file do not count). A `read` of a non-build Playbook after triage turns
- * the guard off for the turn. Triage sizes the `execute` kind T2.
+ * the guard off for the turn, until a later `tier` call re-arms it from
+ * that point (a survey that hands off to `execute`). Triage sizes the
+ * `execute` kind T2.
  * Work calls: `edit`, `write`, and `subagent` with agent `executor`.
  * A tier is declared by a `tier` tool call (registered here) or by a text
  * line `Tier: T<n>`. The tool exists because Claude 5 models (Opus 5.5 among
@@ -38,7 +40,7 @@ import { Type } from "typebox";
 
 const TRIAGE_PATH = "supapi-mode/playbooks/triage.md";
 const NON_BUILD =
-  /supapi-mode\/playbooks\/(?:investigation|prototype|correct|fix-review-findings|opening-a-pr|improve-codebase-architecture)\.md$/u;
+  /supapi-mode\/playbooks\/(?:investigation|prototype|correct|fix-review-findings|opening-a-pr|improve-codebase-architecture|ui-polish)\.md$/u;
 // Same rule as the eval scorer (evals/paired-path/run.ts TIER_LINE).
 const TIER_LINE = /^Tier: T(\d)\b(?: — (.*))?/gmu;
 export const TIER_TOOL = "tier";
@@ -165,14 +167,21 @@ export function tierRefusal(
   if (triage === -1) {
     return null;
   }
-  const after = turn.slice(triage + 1);
+  // A non-build Playbook read turns the guard off, until a later `tier`
+  // call re-arms it (ui-polish hands its picks to `execute` in the same turn).
+  const nonBuild = turn.findLastIndex((i) => reads(i, NON_BUILD));
+  const start = Math.max(triage, nonBuild);
+  const after = turn.slice(start + 1);
+  if (
+    nonBuild > triage &&
+    !after.some((i) => i.kind === "tool" && i.name === TIER_TOOL)
+  ) {
+    return null;
+  }
   let tier: { tier: number; at: number } | undefined;
   let first: { tier: number; at: number; reason: string } | undefined;
   let skipped = false;
   for (const [at, item] of after.entries()) {
-    if (reads(item, NON_BUILD)) {
-      return null;
-    }
     if (item.kind === "tool" && item.name === TIER_TOOL) {
       const declared = tierArg(item.args ?? {});
       if (declared !== undefined) {

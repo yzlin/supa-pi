@@ -353,6 +353,16 @@ Implemented 2026-11-11 via `/execute` (`.pi/specs/triage-sizing.md`). User decis
 
 By user decision, the diagnose Playbook and its triage row were deleted. Failure work now has one route, `bug-fix`. It loads the `diagnose` skill on three routes: `/diagnose`, a plain request to diagnose a failure or prove its root cause, and escalation when its own root-cause pass leaves the cause unclear. `/diagnose` and plain diagnosis requests run in diagnosis-only mode. Triage step 5's proof trigger now covers proof of a design or a change, so a request to diagnose a failure sizes T1; `/diagnose` declares tier 1 with reason `bug-fix: /diagnose`, and `tier-guard` no longer exempts diagnose. Probe consent: `/diagnose` asks no consent question; other routes ask once before the first probe. Fix gate: a `bug-fix` fix request that escalated counts as the explicit diagnosis-and-fix request, so a fix follows `Diagnosis: Proven` without the `Approve scoped fix` ask; plain `/diagnose` keeps its rules. The skill's sections 1, 2, and 4 are unchanged. New eval case `routing-diagnose-plain`; `routing-diagnose` now expects `bug-fix.md`.
 
+### UI skills adoption: implemented 2026-12-10
+
+Implemented via `/execute` (`.pi/specs/ui-skills-adoption.md`). User decision: adopt Emil Kowalski's UI skills and his four aiforui.dev workflows by routing to them, not by forking them. The leaf skills stay installed globally and keep updating through `/skill update`.
+
+- `skills/supapi-mode/references/ui-skills.md` maps Playbook steps and symptoms to the installed UI skills. `feature` and `bug-fix` read it when the work touches UI or motion. It replaces upstream `ask-emil`. The "Build Something New" and "Build for Mobile" workflows map to `feature` with these hooks.
+- `skills/review-orchestration/lenses/motion.md` is a code-review lens adapted from upstream `review-animations` STANDARDS. The lens table matches it by path words, `*.css`/`*.scss`, and motion code in added lines.
+- `skills/supapi-mode/playbooks/ui-polish.md` is a non-build, read-only survey. It merges "Fix an Existing App" and "Polish Your Product": subtract, survey, rank, the user picks, then `execute`. The tier guard treats it as non-build.
+- `prototype` gained the in-page variant switcher idea, and `correct` gained a design-taste → `DESIGN.md` level. Together they replace upstream `prototype` and `learn-taste`. The upstream `prototype`, `learn-taste`, and `ask-emil` folders were moved to the Trash.
+- `interrupt-ui` was installed later the same day (`pi-skill install emilkowalski/skills --skill interrupt-ui`). The reference routes to it at verify time and for interruption symptoms, and `ui-polish` runs its list and interrupt steps.
+
 ## Skill CLI: implemented direction
 
 Approved by `/grill-me` on 2026-11-01 and implemented via `/execute` on 2026-11-01 (Spec `.pi/specs/skill-cli.md`). It lets Ethan manage skills from a shell without opening a Pi session. Tests use temporary `HOME` directories; no live `setup.sh` run or network test was part of the change.

@@ -25,6 +25,8 @@ You own making a repeated agent mistake impossible. Assume every contributor is 
 5. Update `docs/context/enforced-rules.md`: one row per rule with what enforces it and its ladder level. A rule that only prose enforces is a "prose only" row. When the user corrects a mistake that already has a "prose only" row, it repeated: fix it at a higher level in the same change. Delete a row once its mistake cannot happen.
 6. If the user asked for a PR, run the `opening-a-pr` Playbook.
 
+**Design taste.** A repeated design correction (a shadow instead of a border, a 200ms dropdown, motion on a keyboard action) is a code mistake. Write the rule for the class of components that would make it next (raised surfaces, not this card; not all borders everywhere). State it strictly, with this codebase's values or token names and "always" or "never". Give the reason in the user's words, or mark it *inferred* and ask. When no check can catch it, the prose level is `DESIGN.md` at the repository root, under Surfaces, Color, Typography, Spacing & layout, Motion, Interaction, or Copy, with an HTML comment holding the date and the user's words. Make sure agents read it: the repository's `AGENTS.md` must say "Before building or changing UI, read `DESIGN.md`." A one-off fix for one screen is not taste; skip it.
+
 Do not weaken or delete a check to make a change pass. Ask before a fix changes product behavior or deletes a user-visible path.
 
 **Principles:** `encode-lessons-in-structure`, `fix-root-causes`, `prove-it-works`, `migrate-callers-then-delete-legacy-apis`, `sequence-verifiable-units`.

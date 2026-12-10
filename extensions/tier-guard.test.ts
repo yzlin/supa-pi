@@ -277,7 +277,11 @@ describe("tier guard", () => {
   });
 
   it("turns off after a non-build Playbook is read", () => {
-    for (const name of ["investigation", "improve-codebase-architecture"]) {
+    for (const name of [
+      "investigation",
+      "improve-codebase-architecture",
+      "ui-polish",
+    ]) {
       const entries = [
         user(),
         readTriage(),
@@ -287,6 +291,18 @@ describe("tier guard", () => {
       ];
       expect(refuse(entries)).toBeNull();
     }
+  });
+
+  it("re-arms after a non-build Playbook when a later tier call hands off to execute", () => {
+    const entries = [
+      user(),
+      readTriage(),
+      call("read", { path: "/wt/skills/supapi-mode/playbooks/ui-polish.md" }),
+      asked(),
+      tierCall(2, "execute"),
+    ];
+    expect(refuse(entries)).toContain("no accepted Spec");
+    expect(refuse(entries, "write", { path: ".pi/specs/x.md" })).toBeNull();
   });
 
   it("treats /diagnose as bug-fix: probes need the tier-1 call", () => {
