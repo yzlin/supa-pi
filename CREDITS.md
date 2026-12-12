@@ -44,7 +44,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills).
 - `skills/grilling/SKILL.md`: question cadence inspired by [mitsuhiko/agent-stuff's `/discuss`](https://github.com/mitsuhiko/agent-stuff/blob/main/commands/discuss.md) ([Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE)); expressed with local batching, UI, and lock rules.
 - `skills/showing-me/SKILL.md`: adapted from HumanLayer's MIT-licensed `show-me` skill (see `README.md`). The `opening-a-pr` Summary section also derives from it.
 - `skills/plain-report/SKILL.md`: the oversight idea comes from Andrej Karpathy's 2026-10-02 post on understanding LLM outputs. ASD-STE100 is the ASD Simplified Technical English specification. The rules are a paraphrased subset, not spec text; no specification text or dictionary is copied.
-- `skills/performance-optimization/SKILL.md`: adapted from addyosmani/agent-skills.
+- `skills/performance-optimization/SKILL.md` and `references/web-and-backend-reference.md`: adapted from addyosmani/agent-skills.
 - `skills/web-browser/SKILL.md`: from Mario Zechner's agent tools.
 - ECC origin: `skills/e2e-testing`, `skills/regex-vs-llm-structured-text`, `skills/security-review`, `skills/tdd-workflow`, and `rules/principles/search-first.md` (from the ECC `search-first` skill, rewritten for Pi).
 - Vercel agent-skills imports (`composition-patterns`, `react-best-practices`, `react-native-skills`, `react-view-transitions`): imported from local skill snapshots at repo commit `8c15b71c838f4ba6d8fe3a182026b8a6523f874f`; see `README.md` for the upstream commit.

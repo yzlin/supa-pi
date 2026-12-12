@@ -34,24 +34,96 @@ describe("performance workflow ownership contract", () => {
     expect(readFile(resolvedSkillPath)).toContain("# Performance Optimization");
   });
 
-  it("keeps the five-step method once in the skill and not in the common rule", () => {
+  it("keeps the seven-step method once, in order, in the skill and not in the common rule", () => {
     const rule = readFile(rulePath);
     const skill = readFile(skillPath);
 
-    for (const step of [
+    const steps = [
       "Measure",
+      "Profile",
       "Identify",
+      "Propose",
       "Fix",
       "Verify",
       "Guard",
-    ] as const) {
+    ] as const;
+    const positions = steps.map((step, index) =>
+      skill.indexOf(`\n${index + 1}. **${step}**:`),
+    );
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual(positions.toSorted((a, b) => a - b));
+    for (const step of steps) {
       const numberedStep = new RegExp(`^\\d+\\. \\*\\*${step}\\*\\*:`, "gm");
       expect(skill.match(numberedStep)?.length).toBe(1);
       expect(rule.match(numberedStep)).toBeNull();
     }
 
     expect(occurrences(skill, "## Workflow")).toBe(1);
-    expect(rule).not.toContain("Use this workflow for performance work:");
+  });
+
+  it("ranks phases by profile and sets minor ones aside instead of optimizing them", () => {
+    const skill = readFile(skillPath);
+
+    expect(skill).toContain("share of the total");
+    expect(skill).toContain(
+      "A cause found by reading code is a hypothesis until a profile confirms it.",
+    );
+    expect(skill).toContain("Not worth it:");
+  });
+
+  it("requires an impact report and a no-break check for every proposal before any edit", () => {
+    const skill = readFile(skillPath);
+
+    expect(occurrences(skill, "## Impact Report")).toBe(1);
+    for (const row of [
+      "**Gain**",
+      "**Cost**",
+      "**Service load**",
+      "**Existing behavior**",
+      "**Data correctness**",
+      "**Rollout**",
+    ]) {
+      expect(skill).toContain(row);
+    }
+    expect(skill).toContain("unknown — <why>");
+    expect(skill).toContain("Stop and let the user pick");
+    expect(skill).toContain("## Safe Measurement");
+  });
+
+  it("states the no-break policy in the common rule", () => {
+    expect(readFile(rulePath)).toContain(
+      "A proposed performance change MUST keep existing behavior.",
+    );
+  });
+
+  it("keeps lookup tables in a linked reference, not the core skill", () => {
+    const skill = readFile(skillPath);
+    const referencePath = join(
+      repositoryRoot,
+      "skills",
+      "performance-optimization",
+      "references",
+      "web-and-backend-reference.md",
+    );
+
+    expect(skill).toContain("`references/web-and-backend-reference.md`");
+    const reference = readFile(referencePath);
+    for (const heading of [
+      "## Where to Measure First",
+      "## Web Vitals Targets",
+      "## Common Anti-Patterns",
+      "## Performance Budgets",
+    ]) {
+      expect(reference).toContain(heading);
+    }
+  });
+
+  it("routes speed and cost requests from triage to the skill", () => {
+    const triage = readFile(
+      join(repositoryRoot, "skills", "supapi-mode", "playbooks", "triage.md"),
+    );
+
+    expect(triage).toContain("load the `performance-optimization` skill");
   });
 
   it("limits investigation to actual performance work rather than routine bounded work", () => {

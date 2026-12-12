@@ -8,6 +8,8 @@ For actual performance work—performance requirements, a reported or suspected 
 
 Routine work that is already bounded and has no concrete performance signal does not require a performance investigation.
 
+A proposed performance change MUST keep existing behavior. Present any change to what users see or get (staleness, precision, ordering, limits) as a separate tradeoff for the user to decide, and report each proposal's cost and service-load impact.
+
 ## Mandatory Performance Checks
 
 For non-trivial features or suspected regressions, check for:
