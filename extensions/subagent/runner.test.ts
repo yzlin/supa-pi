@@ -222,7 +222,7 @@ test("extension-isolated roles keep only the configured extensions of their sele
     "/abs/bridge.ts",
   ]);
   expect(isolated.launchScript).toContain(
-    `'--no-extensions' '--extension' '${bridge}' '--extension' '/abs/bridge.ts'`,
+    `'--no-extensions' '--extension' 'builtin:codemode' '--extension' '${bridge}' '--extension' '/abs/bridge.ts'`,
   );
   expect(isolated.launchScript).not.toContain("/abs/other.ts");
   const open = await inspectLaunch(dir, "open");

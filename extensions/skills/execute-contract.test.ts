@@ -138,7 +138,7 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
   it("defines a read-only dc-verifier", () => {
     const agent = read("agents/dc-verifier.md");
     for (const line of [
-      "tools: read, grep, find, ls, bash",
+      "tools: read, grep, find, ls, bash, codemode",
       "extensions: false",
       "skills: false",
       "disallowed_tools: spec_log, goal_checkpoint, subagent",

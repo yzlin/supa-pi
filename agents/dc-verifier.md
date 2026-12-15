@@ -1,7 +1,7 @@
 ---
 name: dc-verifier
 description: Independently re-prove one accepted Spec's Done Criteria and Live Lanes on the final tree before it can be done. Read-only on the workspace; returns a structured verdict.
-tools: read, grep, find, ls, bash
+tools: read, grep, find, ls, bash, codemode
 extensions: false
 skills: false
 disallowed_tools: spec_log, goal_checkpoint, subagent

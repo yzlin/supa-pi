@@ -234,7 +234,7 @@ resource-loader `skillsOverride` keeps the catalog disabled/selected even if
 extensions try to add resource paths. This host supplies public codemode/MCP/tool-search built-ins
 when permitted; it does not activate native llama.cpp management. Explicit
 extension lists disable implicit extension discovery. `extensions: false`
-loads only the internal reporter/policy plus any mapped provider extensions. Missing resources or providers fail,
+loads only the internal reporter/policy, `builtin:codemode`, plus any mapped provider extensions (no MCP or tool-search). Missing resources or providers fail,
 never widen resources or change model to compensate.
 
 Each run owns a clean-config tmux server on a short socket path in a freshly

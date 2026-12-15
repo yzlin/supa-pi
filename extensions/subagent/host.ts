@@ -33,29 +33,30 @@ export async function createChildHost(
           path.resolve(path.dirname(role?.file ?? directory), item),
         )
       : [];
-  const extensionFactories: InlineExtension[] =
-    role?.extensions === false
-      ? []
-      : [
-          {
-            name: "codemode",
-            factory: createCodemodeExtension(),
-            builtin: true,
-            replaceable: true,
-          },
-          {
-            name: "mcp",
-            factory: createMcpExtension(),
-            builtin: true,
-            replaceable: true,
-          },
-          {
-            name: "tool-search",
-            factory: createToolSearchExtension(),
-            builtin: true,
-            replaceable: true,
-          },
-        ];
+  // Built-ins load by default; isolated roles disable them with noExtensions
+  // and load only builtin:codemode back, so scripts stay bound by child policy.
+  const isolated =
+    role?.extensions === false || Array.isArray(role?.extensions);
+  const extensionFactories: InlineExtension[] = [
+    {
+      name: "codemode",
+      factory: createCodemodeExtension(),
+      builtin: true,
+      replaceable: true,
+    },
+    {
+      name: "mcp",
+      factory: createMcpExtension(),
+      builtin: true,
+      replaceable: true,
+    },
+    {
+      name: "tool-search",
+      factory: createToolSearchExtension(),
+      builtin: true,
+      replaceable: true,
+    },
+  ];
   const sessionManager = SessionManager.create(
     config.cwd,
     path.join(directory, "session"),
@@ -96,9 +97,9 @@ export async function createChildHost(
         settingsManager,
         modelRuntime,
         resourceLoaderOptions: {
-          noExtensions:
-            role?.extensions === false || Array.isArray(role?.extensions),
+          noExtensions: isolated,
           additionalExtensionPaths: [
+            ...(isolated ? ["builtin:codemode"] : []),
             ...(config.providerExtensions ?? []),
             ...resources(role?.extensions),
           ],

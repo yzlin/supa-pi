@@ -230,6 +230,7 @@ function resourceArgs(config: ChildConfig): string[] {
     Array.isArray(config.agent?.extensions)
   ) {
     args.push("--no-extensions");
+    args.push("--extension", "builtin:codemode");
   }
   for (const resource of config.providerExtensions ?? []) {
     args.push("--extension", resource);
