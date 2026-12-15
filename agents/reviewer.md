@@ -1,6 +1,6 @@
 ---
 description: Read-only reviewer. Reviews a diff, folder, or drafted Spec through the lens file named on the task's `Lens:` line. Produces structured findings only.
-tools: read, grep, find, ls, bash
+tools: read, grep, find, ls, bash, codemode
 model: claude-code/claude-opus-5-5
 thinking: high
 caveman: false

@@ -1,6 +1,6 @@
 ---
 description: Groups and independently verifies multi-model review findings against changed code.
-tools: read, bash
+tools: read, bash, codemode
 model: claude-code/claude-opus-5-5
 thinking: low
 caveman: false

@@ -13,7 +13,7 @@ describe("agent prompt contracts", () => {
   it("keeps the reviewer role generic, read-only, and lens-driven", () => {
     const reviewer = readRepoFile("agents", "reviewer.md");
 
-    expect(reviewer).toMatch(/^tools: read, grep, find, ls, bash$/m);
+    expect(reviewer).toMatch(/^tools: read, grep, find, ls, bash, codemode$/m);
     expect(reviewer).toContain("caveman: false");
     expect(reviewer).toContain("`Lens: <name> (<path>)`");
     expect(reviewer).toContain("set it to the lens name");
