@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import {
   chmod,
   cp,
@@ -17,6 +18,14 @@ import { join } from "node:path";
 
 const repositoryDir = import.meta.dir;
 const temporaryDirectories: string[] = [];
+
+// Hide the host's Rex so setup.sh never registers a real macOS URL handler.
+function testPath(bin: string) {
+  const hostPath = (process.env.PATH ?? "")
+    .split(":")
+    .filter((dir) => dir && !existsSync(join(dir, "rex")));
+  return [bin, ...hostPath].join(":");
+}
 
 async function writeBunStub(
   bin: string,
@@ -59,7 +68,7 @@ describe("setup local package deployment", () => {
       env: {
         ...process.env,
         HOME: home,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: testPath(bin),
         PI_CALL_LOG: piCallLog,
       },
     });
@@ -101,7 +110,7 @@ describe("setup local package deployment", () => {
       env: {
         ...process.env,
         HOME: home,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: testPath(bin),
         CALL_LOG: callLog,
       },
     });
@@ -151,7 +160,7 @@ describe("setup local package deployment", () => {
       env: {
         ...process.env,
         HOME: home,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: testPath(bin),
         BUN_CALL_LOG: bunCallLog,
         PI_CALL_LOG: callLog,
         REPOSITORY_DIR: repositoryDir,
@@ -282,7 +291,7 @@ fi
       env: {
         ...process.env,
         HOME: home,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: testPath(bin),
         BUN_CALL_LOG: bunCallLog,
         PI_CALL_LOG: callLog,
         REPOSITORY_DIR: repositoryDir,
@@ -365,7 +374,7 @@ describe("setup managed-directory symlink reconciliation", () => {
       env: {
         ...process.env,
         HOME: home,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: testPath(bin),
         BUN_CALL_LOG: bunCallLog,
       },
     });
