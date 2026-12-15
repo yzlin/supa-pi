@@ -56,3 +56,47 @@ test("skills false stays disabled even when extensions repopulate resource paths
     }
   }
 });
+
+test("extensions false loads builtin codemode but not MCP or tool-search", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "supa-subagent-isolated-"));
+  const fake = path.join(root, "fake.ts");
+  await writeFile(
+    fake,
+    `import { fauxProvider } from ${JSON.stringify(import.meta.resolve("@earendil-works/pi-ai"))}; export default pi => { pi.registerProvider(fauxProvider().provider); };`,
+  );
+  const previous = process.env.PI_CODING_AGENT_DIR;
+  process.env.PI_CODING_AGENT_DIR = root;
+  const config: ChildConfig = {
+    version: 1,
+    runId: randomUUID(),
+    parentSessionId: randomUUID(),
+    cwd: root,
+    provider: "faux",
+    model: "faux-1",
+    thinking: "off",
+    trusted: false,
+    providerExtensions: [fake],
+    agent: parseAgent(
+      "---\nname: isolated\nextensions: false\nskills: false\n---\nrole",
+      path.join(root, "isolated.md"),
+    ),
+  };
+  let host;
+  try {
+    host = await createChildHost(config, root);
+    await host.session.bindExtensions({
+      mode: "print",
+      shutdownHandler: () => {},
+    });
+    const tools = host.session.getAllTools().map((tool) => tool.name);
+    expect(tools).toContain("codemode");
+    expect(tools).not.toContain("tool_search");
+  } finally {
+    host?.session.dispose();
+    if (previous === undefined) {
+      delete process.env.PI_CODING_AGENT_DIR;
+    } else {
+      process.env.PI_CODING_AGENT_DIR = previous;
+    }
+  }
+});
