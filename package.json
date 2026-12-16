@@ -78,6 +78,7 @@
       "./extensions/fast",
       "./extensions/uv.ts",
       "./extensions/worktree-guard.ts",
+      "./extensions/suppression-guard.ts",
       "./extensions/tier-guard.ts",
       "./extensions/default-model.ts",
       "./extensions/agents-local"
