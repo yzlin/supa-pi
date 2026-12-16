@@ -52,7 +52,7 @@ A resumed Spec keeps its checked boxes as history, not proof of today. Re-run th
 `spec_log` `verify` with verdict `pass` is the only writer of `done`; the last `check` is not. `verify pass` refuses while any criterion is stale. A criterion is stale (`[~]` in `spec_log` `status`, with the changed files) when any workspace file outside `.pi/specs/` changed after its check, so any edit makes every earlier check stale.
 
 1. Run the review gate from the `supapi-mode` Shared rules on the run's diff.
-2. Run `bun run check` or the repository's check command on the final state.
+2. Run the check command from the verify map (the `supapi-mode` Shared rules) on the final state.
 3. Re-check every Done Criterion: re-run its evidence after the last edit and call `spec_log` `check` again. `spec_log` `status` must show no `[~]`.
 4. Record `git status --porcelain --untracked-files=all`.
 5. Call one blocking `subagent` with agent `dc-verifier` and `schema` from `../schemas/dc-verify.schema.json`. The task gives: the repository path as `cwd`, the Spec path, the base `head` and `snapshot` from the `accepted` event, the current `git rev-parse HEAD`, and the artifact directory `$TMPDIR/pi-verify/<slug>/`, emptied first. The verifier did not write the code.

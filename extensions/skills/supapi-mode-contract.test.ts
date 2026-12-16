@@ -266,7 +266,9 @@ describe("supapi-mode hub contract (not model adherence)", () => {
       "Run the review gate from the `supapi-mode` Shared rules",
     );
     expect(gate).toBeGreaterThan(0);
-    expect(gate).toBeLessThan(finish.indexOf("`bun run check`"));
+    expect(gate).toBeLessThan(
+      finish.indexOf("Run the check command from the verify map"),
+    );
   });
 
   it("is reached from the always-on core prompt pointer", () => {

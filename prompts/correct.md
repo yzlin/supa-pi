@@ -1,6 +1,6 @@
 ---
 description: "Make a repeated agent mistake impossible: fix each class at the highest level and prove the check fails"
-argument-hint: "[the correction or mistake | blank to mine recent history]"
+argument-hint: "[the correction or mistake | harness to mine sessions across repositories | blank to mine recent history]"
 ---
 
 Use the `correct` Playbook as canonical for this explicit command.

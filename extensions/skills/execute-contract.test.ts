@@ -170,7 +170,7 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
       playbook().split("## 7. Finish")[1]?.split("**Principles:**")[0] ?? "";
     const order = [
       "Run the review gate",
-      "Run `bun run check`",
+      "Run the check command from the verify map",
       "Re-check every Done Criterion",
       "Record `git status --porcelain --untracked-files=all`",
       "agent `dc-verifier` and `schema` from `../schemas/dc-verify.schema.json`",

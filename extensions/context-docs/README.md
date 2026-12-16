@@ -21,7 +21,11 @@ The workflows preserve Matt-compatible files while keeping SupaPi's broad `CONTE
 - `CONTEXT-MAP.md` — real durable-context boundaries, ADR locations, and explicit guidance for which docs agents should read.
 - `docs/adr/` — full Architecture Decision Records with `summary` and `read_when` metadata for tradeoff decisions.
 - `docs/context/` — optional longer durable notes.
+- `docs/context/verify.md` — the verify map (check command, how to run, entry points, evidence) that the `supapi-mode` Playbooks read.
+- `docs/context/enforced-rules.md` — the enforced-rules ledger that `/correct` and `/no-prose` maintain.
 - managed `AGENTS.md` sections — agent-specific conventions.
+
+`/context-setup` creates or refreshes the verify map, creates the ledger when missing, and ends with a report-only Readiness audit and a prioritized 3–5 task list.
 
 Natural-language prefixes are intercepted only for clear forms and require confirmation before transforming input:
 

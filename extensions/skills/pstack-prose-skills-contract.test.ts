@@ -15,7 +15,9 @@ describe("no-prose, reframe, and eval-design (wiring, not model adherence)", () 
     expect(skill).toContain("Never leave the prose beside the check.");
     expect(skill).toContain("Keep operational, security, and safety rules");
     expect(skill).toContain("docs/context/enforced-rules.md");
-    expect(skill).toContain("skills/supapi-mode/playbooks/correct.md");
+    expect(skill).toContain(
+      "`playbooks/correct.md` step 2 in the `supapi-mode` skill directory",
+    );
   });
 
   it("no-prose runs live evals only with approval, designed per eval-design", () => {

@@ -28,7 +28,7 @@ Never create a branch, commit, or stash for the user. A preflight stop ends the 
 Run evidence against the current `HEAD`:
 
 1. Choose targeted tests for the changed files and run them.
-2. Run the repository's check command. Discover it from package scripts and `AGENTS.md`; in this repository use `bun run check`.
+2. Run the check command from the verify map (the `supapi-mode` Shared rules).
 3. Record **After** from real current output only. Never invent or upgrade evidence; replace placeholders with concise exact commands or outputs and preserve failures honestly.
 4. Record **Before** from base-branch evidence only when it is already available or cheap to capture without disruptive work. Otherwise write literally `not captured`.
 5. Prefer screenshots for visual changes when the environment supports them; otherwise use execution output.

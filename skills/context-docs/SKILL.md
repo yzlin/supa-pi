@@ -26,6 +26,8 @@ Prefer Matt-compatible root files unless the target already has stronger convent
 - `CONTEXT-MAP.md` — real durable-context boundaries, ADR locations, and explicit guidance for when agents should read referenced docs.
 - `docs/adr/` — Architecture Decision Records for tradeoff decisions.
 - `docs/context/` — optional longer durable notes when root context files would become too large.
+- `docs/context/verify.md` — the verify map: how agents check, run, and prove changes in this repository. The `supapi-mode` Playbooks read it.
+- `docs/context/enforced-rules.md` — the enforced-rules ledger: each rule agents keep breaking, paired with what enforces it. The `correct` Playbook and `/no-prose` maintain it.
 - managed `AGENTS.md` sections — project-specific agent conventions that alter how future agents work.
 
 Preserve existing style, filenames, numbering, frontmatter, and stronger local conventions. Use explicit map instructions such as “read `docs/auth.md` before changing authentication, sessions, or user identity.” Keep files concise and source-grounded.
@@ -80,6 +82,71 @@ See `CONTEXT-MAP.md`.
 ```
 
 Keep setup focused on scaffold and map boundaries. With `--dry-run`, report planned changes only. Treat `--force` as permission for broader scaffold refreshes, not unrelated rewrites.
+
+Setup also creates or refreshes the verify map and creates the enforced-rules ledger when it is missing (shapes below). List `docs/context/verify.md` under `CONTEXT-MAP.md` Read first. End setup with the Readiness audit.
+
+## Verify map
+
+`docs/context/verify.md` tells an agent how to check, run, and prove a change here. Build it from package scripts, a Makefile or justfile, CI config, `AGENTS.md`, and README run instructions. Run each command before you list it as working; mark a command you did not run, or that failed, `unverified` with the reason. Keep it short: commands and pointers, not prose. An agent that finds an entry wrong fixes it in the same change.
+
+```markdown
+---
+summary: "How agents check, run, and prove changes in this repository."
+read_when:
+  - "Verifying a change, reproducing a bug, or running the software."
+---
+
+# Verify map
+
+## Check
+
+`<the one command that gates a change>`
+
+## Run
+
+- `<how to launch the software or reach its surface>`
+
+## Entry points
+
+| Feature or subsystem | How to reach it | Evidence |
+| --- | --- | --- |
+
+## Evidence
+
+- <what counts as proof in this domain: screenshots or video for UI, golden fixtures for pipelines, transcripts for CLIs, telemetry queries for services>
+```
+
+Fill Entry points for the most-changed areas first (`git log --name-only` hot spots). Leave a section empty rather than guess.
+
+## Enforced-rules ledger
+
+When `docs/context/enforced-rules.md` is missing, create it with this shape and no rows. The `correct` Playbook adds rows; Level is a rung of its ladder (`playbooks/correct.md` step 2 in the `supapi-mode` skill directory).
+
+```markdown
+---
+summary: "Rules agents keep breaking, each paired with what enforces it: a tool refusal, a test, a lint, or prose only."
+read_when:
+  - "Running /correct or /no-prose."
+  - "A user corrects the same agent mistake a second time."
+---
+
+# Enforced rules
+
+| Rule | Enforced by | Level |
+| --- | --- | --- |
+```
+
+## Readiness audit
+
+`/context-setup` ends with a readiness audit: a report only, with no writes beyond the scaffold. It asks how well this repository lets agents ship without a human watching each attempt. Cite paths and counts.
+
+1. **Gate:** does the verify map's check command run in CI (`.github/workflows/`, other CI config) or a git hook? A check that nothing runs is enforced by prose only.
+2. **Suppressions:** count lint and type suppressions by kind (`@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# noqa`, `type: ignore`, `#[allow(`, `as any`). Agents copy the nearest example.
+3. **Rules:** list the agent-instruction files found (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, skills) and the ledger's `prose only` rows.
+4. **Hands and eyes:** which verify-map sections stayed empty or `unverified`.
+5. **Formal verification:** name 1–2 state-heavy flows (sync, auth, billing, queues, async workflows) where `/create-formal-verification-skill` would pay off; skip CRUD and UI.
+
+End with a numbered list of the top 3–5 tasks, ordered by leverage against effort, and name the command that starts each (`/correct`, `/no-prose`, `/create-formal-verification-skill`, or a build request).
 
 ## Note classification and routing
 
