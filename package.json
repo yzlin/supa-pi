@@ -18,12 +18,14 @@
     "format": "oxfmt",
     "lint": "oxlint --type-aware",
     "lint:fix": "oxlint --type-aware --fix",
-    "test": "bun test"
+    "test": "bun test",
+    "test:statechart": "cd skills/statechart/scripts && node --disable-warning=ExperimentalWarning --test test/*.test.ts"
   },
   "dependencies": {
     "@earendil-works/pi-schema": "1.7.0",
     "diff": "^8.0.4",
-    "ignore": "^7.0.5"
+    "ignore": "^7.0.5",
+    "tla": "0.0.22"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "1.7.0",
@@ -31,6 +33,7 @@
     "@earendil-works/pi-coding-agent": "1.7.0",
     "@earendil-works/pi-tui": "1.7.0",
     "@types/bun": "^1.3.12",
+    "fast-check": "4.5.3",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.86.0",
     "oxlint-tsgolint": "^7.0.2003",

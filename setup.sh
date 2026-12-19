@@ -125,6 +125,31 @@ link_file() {
   echo "Linked $label"
 }
 
+# Vendored skills: the live path must be this link. Anything else there (such as an
+# old managed install of the same skill) stops setup so it is removed by hand.
+link_vendored_skill() {
+  local name="$1"
+  local source_path="$SCRIPT_DIR/skills/$name"
+  local target_path="$PI_AGENT_DIR/skills/$name"
+
+  mkdir -p "$PI_AGENT_DIR/skills"
+  if [ "$source_path" = "$target_path" ]; then
+    echo "skills/$name already live at $target_path"
+    return
+  fi
+  if [ -L "$target_path" ] && [ "$(readlink "$target_path")" = "$source_path" ]; then
+    echo "skills/$name already linked"
+    return
+  fi
+  if [ -e "$target_path" ] || [ -L "$target_path" ]; then
+    echo "Error: $target_path exists and is not a link to $source_path." >&2
+    echo "Remove it (for a managed install: pi-skill remove $name --yes), then rerun setup.sh." >&2
+    exit 1
+  fi
+  ln -s "$source_path" "$target_path"
+  echo "Linked skills/$name"
+}
+
 link_dir_section() {
   local label="$1"
   local source_dir="$2"
@@ -238,6 +263,9 @@ echo ""
 link_dir_section "agents" "$SCRIPT_DIR/agents" "$PI_AGENT_DIR/agents"
 link_dir_section "prompts" "$SCRIPT_DIR/prompts" "$PI_AGENT_DIR/prompts"
 link_dir_section "rules" "$SCRIPT_DIR/rules" "$PI_AGENT_DIR/rules"
+
+link_vendored_skill "statechart"
+echo ""
 
 echo "✅ Setup complete!"
 echo ""

@@ -6,10 +6,10 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 model="$here/model"
-tlc_tool='http:tla2tools[url=https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar,checksum=sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88]@1.7.4'
-java_tool='java@temurin-25'
-mise install --quiet "$java_tool" "$tlc_tool" >/dev/null
-jar="$(mise where "$tlc_tool")/tla2tools.jar"
+# TLA-ts: a Node port of TLC. -Dtla-ts.tlc=1.7.4 keeps TLC 1.7.4's messages, which the greps below match.
+# Installed by `bun install` from bun.lock (pinned, hash-checked).
+tla="$repo/node_modules/.bin/tla"
+[ -x "$tla" ] || { echo "Missing $tla: run bun install in $repo"; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 status=0
@@ -35,7 +35,7 @@ tlc() { # $1 = name, $2 = cfg file; prints TLC output to $work/$1.out
   mkdir -p "$work/$1"
   cp "$model/DialogRelay.tla" "$work/$1/"
   cp "$2" "$work/$1/m.cfg"
-  (cd "$work/$1" && mise exec "$java_tool" -- java -XX:+UseParallelGC -cp "$jar" \
+  (cd "$work/$1" && "$tla" -Dtla-ts.tlc=1.7.4 \
     tlc2.TLC -workers 4 -deadlock -config m.cfg DialogRelay.tla >"$work/$1.out" 2>&1) || true
 }
 

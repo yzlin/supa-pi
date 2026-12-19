@@ -29,6 +29,7 @@ export default defineConfig({
     "node_modules/",
     ".pi/",
     "skills/composition-patterns/",
+    "skills/statechart/**",
     "**/*.md",
     "**/*.yml",
     "**/*.yaml",

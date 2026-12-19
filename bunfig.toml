@@ -1,0 +1,3 @@
+[test]
+# skills/statechart is vendored and uses node:test; run it with `bun run test:statechart`.
+pathIgnorePatterns = ["skills/statechart/**"]

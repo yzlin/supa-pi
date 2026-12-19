@@ -399,3 +399,87 @@ describe("setup managed-directory symlink reconciliation", () => {
     expect((await lstat(realDirectory)).isDirectory()).toBe(true);
   });
 });
+
+describe("setup vendored skills", () => {
+  async function runSetup(home: string, bin: string) {
+    await writeBunStub(bin, "exit 0\n");
+    const piStub = join(bin, "pi");
+    await writeFile(piStub, "#!/usr/bin/env bash\nexit 0\n");
+    await chmod(piStub, 0o755);
+    return spawnSync("bash", [join(repositoryDir, "setup.sh")], {
+      cwd: repositoryDir,
+      encoding: "utf8",
+      env: { ...process.env, HOME: home, PATH: testPath(bin) },
+    });
+  }
+
+  test("links skills/statechart and keeps the link on a second run", async () => {
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), "supa-pi-setup-"));
+    temporaryDirectories.push(temporaryDirectory);
+    const home = join(temporaryDirectory, "home");
+    const bin = join(temporaryDirectory, "bin");
+    await mkdir(bin, { recursive: true });
+    const live = join(home, ".pi", "agent", "skills", "statechart");
+
+    for (const _ of [1, 2]) {
+      const result = await runSetup(home, bin);
+      expect(result.status, result.stderr).toBe(0);
+      expect(await readlink(live)).toBe(
+        join(repositoryDir, "skills", "statechart"),
+      );
+    }
+  });
+
+  test("accepts the vendored skill when the repo is the live agent dir", async () => {
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), "supa-pi-setup-"));
+    temporaryDirectories.push(temporaryDirectory);
+    const home = join(temporaryDirectory, "home");
+    const live = join(home, ".pi", "agent");
+    const bin = join(temporaryDirectory, "bin");
+    await mkdir(bin, { recursive: true });
+    await mkdir(join(live, "skills"), { recursive: true });
+    for (const path of ["setup.sh", "agents", "rules", "prompts"]) {
+      await cp(join(repositoryDir, path), join(live, path), {
+        recursive: true,
+      });
+    }
+    await cp(
+      join(repositoryDir, "skills", "statechart", "SKILL.md"),
+      join(live, "skills", "statechart", "SKILL.md"),
+    );
+    await writeBunStub(bin, "exit 0\n");
+    const piStub = join(bin, "pi");
+    await writeFile(piStub, "#!/usr/bin/env bash\nexit 0\n");
+    await chmod(piStub, 0o755);
+
+    const result = spawnSync("bash", [join(live, "setup.sh")], {
+      cwd: live,
+      encoding: "utf8",
+      env: { ...process.env, HOME: home, PATH: testPath(bin) },
+    });
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("skills/statechart already live");
+    expect(
+      (await lstat(join(live, "skills", "statechart"))).isDirectory(),
+    ).toBe(true);
+  });
+
+  test("stops when an old statechart install is in the way", async () => {
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), "supa-pi-setup-"));
+    temporaryDirectories.push(temporaryDirectory);
+    const home = join(temporaryDirectory, "home");
+    const bin = join(temporaryDirectory, "bin");
+    await mkdir(bin, { recursive: true });
+    const live = join(home, ".pi", "agent", "skills", "statechart");
+    await mkdir(live, { recursive: true });
+    await writeFile(join(live, "SKILL.md"), "managed\n");
+
+    const result = await runSetup(home, bin);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("pi-skill remove statechart --yes");
+    expect((await lstat(live)).isDirectory()).toBe(true);
+    expect(await readFile(join(live, "SKILL.md"), "utf8")).toBe("managed\n");
+  });
+});

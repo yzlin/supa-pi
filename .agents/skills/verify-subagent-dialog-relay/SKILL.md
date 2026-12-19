@@ -17,10 +17,10 @@ Harm if broken: the parent shows dialogs one at a time (FIFO), so one stuck rela
 .agents/skills/verify-subagent-dialog-relay/check.sh
 ```
 
-About 30 s. It uses mise to install Java (temurin 25) and TLC 1.7.4 (checksum-pinned) on first run, which needs network. Exit 0 means all three stages passed.
+About 5 s. It runs TLA-ts (`tla` 0.0.22 from the repo's `node_modules`, pinned in `bun.lock`), a Node port of TLC, in TLC 1.7.4 output mode; no Java or network. Run `bun install` first. Exit 0 means all three stages passed.
 
 1. **Code anchors.** `model/anchors.tsv` maps each model action to code text that must appear exactly once (whitespace-insensitive). A miss prints `ANCHOR <action>: found N times in <file>`.
-2. **Model.** TLC checks `model/DialogRelay.tla` with `model/DialogRelay.cfg`.
+2. **Model.** TLA-ts checks `model/DialogRelay.tla` with `model/DialogRelay.cfg`. On 2026-12-19 it matched Java TLC 1.7.4 exactly (851,505 states, 235,744 distinct) and failed all 4 mutants as TLC did. One liveness counterexample (`NeverWaitsOnUnanswerable`) was 14 states long where TLC's was 12; both are violations. To check against Java TLC, run the same files with `java -cp tla2tools.jar tlc2.TLC`.
 3. **Mutants.** Each broken variant must break its property. A `MISS` means the model can no longer fail, so a pass in stage 2 proves nothing.
 
 ## Properties (model/DialogRelay.tla)

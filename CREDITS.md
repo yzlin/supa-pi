@@ -20,6 +20,7 @@ Source: [cursor/plugins `pstack`](https://github.com/cursor/plugins/tree/main/ps
 - `skills/teach/SKILL.md`: adapted from pstack `teach`. The `how` skill is replaced with the investigation Playbook's how-it-works step, `unslop` with the skill's Voice rules, and image generation with `showing-me`. Rewritten for Pi.
 - `skills/why/SKILL.md`: adapted from pstack `why` and its `epistemics.md` and `code-archaeology.md` references. Reduced to git and in-repo sources and rewritten for Pi.
 - `skills/to-spec/SKILL.md`: Live Lanes follow pstack's live lanes.
+- `skills/statechart/`: vendored from pstack `statechart` at `cursor/plugins` commit `eb55343ae3a4756eb49fee9367d1e870992414b4`; MIT notice in `skills/statechart/LICENSE.upstream`. Local changes: TLA+ runs use TLA-ts instead of Java TLC (`scripts/run.ts`, `scripts/test/checker.ts`, the tests that ran Java, and `SKILL.md`).
 - `skills/performance-optimization/references/benchmark-checklist.md`: adapted from pstack `benchmark-checklist`. Rewritten for Pi, with macOS commands and agent-run measurements added.
 - `skills/performance-optimization/references/eval-design.md`: adapted from the controls Lauren Tan added to the pstack `poteto-mode` Eval Playbook at `cursor/plugins` commit `aa9d1df`. Rewritten for Pi.
 - `rules/principles/*.md` (all except `search-first`): each adapted from the pstack `principle-<name>` skill of the same name; see `rules/principles/LICENSE.upstream`. Rewritten for Pi.

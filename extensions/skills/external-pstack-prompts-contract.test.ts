@@ -6,7 +6,6 @@ const root = join(import.meta.dir, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const externalSkills = [
-  "statechart",
   "create-formal-verification-skill",
   "maintain-formal-verification-skill",
 ];
@@ -34,10 +33,22 @@ describe("external pstack skill prompts (wiring, not model adherence)", () => {
       "## Formal verification skills: implemented direction",
     );
     const readme = read("README.md");
-    for (const name of externalSkills.slice(1)) {
+    for (const name of externalSkills) {
       expect(readme).toContain(
         `/skill install https://github.com/cursor/plugins/tree/main/pstack/skills/${name}`,
       );
     }
+  });
+
+  it("/statechart reads the vendored skill that setup.sh links", () => {
+    const prompt = read("prompts/statechart.md");
+    expect(prompt).toContain(
+      "Read `~/.pi/agent/skills/statechart/SKILL.md` and follow it as canonical for this explicit command.",
+    );
+    expect(prompt).toContain("run supa-pi's `setup.sh` to link it");
+    expect(prompt).toContain("$@");
+    expect(prompt).not.toContain("/skill install");
+    expect(read("skills/statechart/SKILL.md")).toContain("name: statechart");
+    expect(read("setup.sh")).toContain('link_vendored_skill "statechart"');
   });
 });
