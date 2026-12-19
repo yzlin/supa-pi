@@ -413,4 +413,18 @@ describe("supapi-mode hub contract (not model adherence)", () => {
       triage.indexOf("| `investigation` |"),
     );
   });
+
+  it("routes UI prior-art research to the installed ui-research skill in the main session", () => {
+    const reference = read("skills/supapi-mode/references/ui-skills.md");
+    expect(reference).toContain(
+      "`ui-research` before the `prototype` Playbook",
+    );
+    expect(reference).toContain("prior art");
+    expect(reference).toContain("`$TMPDIR/ui-research/`");
+    const investigation = read("skills/supapi-mode/playbooks/investigation.md");
+    expect(investigation).toContain("../references/ui-skills.md");
+    expect(investigation).toContain(
+      "load the `ui-research` skill in the main session",
+    );
+  });
 });
