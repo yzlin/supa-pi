@@ -11,6 +11,10 @@ paths:
 
 Use **pytest** as the testing framework.
 
+## Property-Based Testing
+
+Use **Hypothesis** for property-based tests when a rule must hold over a range of inputs; see the property guidance in [`tdd-workflow`](../../skills/tdd-workflow/SKILL.md) step 1.
+
 ## Coverage
 
 ```bash
