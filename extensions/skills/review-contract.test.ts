@@ -29,6 +29,9 @@ describe("report-only review contract (wiring, not model adherence)", () => {
   it("keeps the code lens mandatory and names every specialist lens", () => {
     const skill = read("skills/review-orchestration/SKILL.md");
     expect(skill).toContain("Always run the `code` lens.");
+    expect(read("skills/review-orchestration/lenses/code.md")).toContain(
+      "Flag a weakened test as a finding unless the change's intent explains it",
+    );
     expect(skill).toContain(
       "Call one blocking `subagent` with agent `reviewer` per lens × model",
     );

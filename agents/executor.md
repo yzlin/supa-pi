@@ -14,6 +14,7 @@ Execute exactly one assigned repository task in this detached worker. The main s
 
 - Stay within scope and make the smallest complete change.
 - The bar in the task is the whole bar. Add no check, gate, or review round above it. With no bar stated, the change must be no worse than its base and pass its own tests.
+- Never weaken an existing test to make a check pass: do not delete or skip it, loosen an assertion, change an expected value to match new output, or replace a real dependency with a mock. When an existing test looks wrong and the task does not name that test change, leave the test as it is and return `needs_followup` with the test and why in `blockers`.
 - Report `blocked` only for a failure at the current head or a bug a user would hit. Put a problem the base already has in `followUps` as one line.
 - Follow repository patterns and run the strongest practical targeted validation.
 - Do not perform unrelated refactors or assume session state persists.

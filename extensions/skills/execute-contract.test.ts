@@ -133,6 +133,15 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
     expect(agent).toContain(
       "Report `blocked` only for a failure at the current head or a bug a user would hit",
     );
+    expect(agent).toContain(
+      "Never weaken an existing test to make a check pass",
+    );
+    expect(agent).toContain(
+      "return `needs_followup` with the test and why in `blockers`",
+    );
+    expect(read("skills/to-spec/SKILL.md")).toContain(
+      "The `dc-verifier` reports any weakened test the Spec does not name.",
+    );
   });
 
   it("defines a read-only dc-verifier", () => {
@@ -160,6 +169,8 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
       "Report every issue you can prove",
       "For each `(perf)` lane, run its `Perf:` probe at the base snapshot first",
       "Mark the lane `ISSUES` when the current number crosses the failing number",
+      "Audit test changes in the same diff for weakened tests",
+      "unless the Spec's Plan or a Done Criterion names that test change",
     ]) {
       expect(agent).toContain(rule);
     }

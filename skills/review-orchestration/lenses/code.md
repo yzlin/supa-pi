@@ -36,6 +36,8 @@ For a complexity finding, use the existing `file`, `line`, `why`, and `change` f
 
 Default to fail-fast error handling. Flag swallowed errors, log-and-continue, fake success, or fallback `null`, `[]`, or `false` when correctness requires surfacing failure. Boundaries may translate errors but must not hide them. Missing `try/catch` alone is not a finding; JSON decoding should fail loudly absent an explicit compatibility requirement.
 
+Flag a weakened test as a finding unless the change's intent explains it: a deleted test file or case, a removed or loosened assertion, an expected value changed to match new output, a new skip or focus marker, or a real dependency replaced with a mock. Name what the test no longer proves.
+
 Every finding must cite an exact file and positive line number, describe the concrete scenario and impact, and state what should change.
 
 ## Callouts

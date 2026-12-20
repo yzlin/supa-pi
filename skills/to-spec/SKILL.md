@@ -69,6 +69,8 @@ Write plain Markdown, no frontmatter; status lives in the Spec log. Start with `
 
 Plan uses literal workspace-relative paths where known, needed for `/execute` write scopes. Make the Brief self-contained for a fresh session: include the locked decisions and evidence needed to execute without the old conversation. Verification uses existing commands and the highest practical seams, not speculative tests.
 
+When the plan deletes, skips, or loosens an existing test, or changes its expected values, name that test and the reason in the Plan. The `dc-verifier` reports any weakened test the Spec does not name.
+
 ## User Stories and Coverage
 
 User Stories are required when user- or caller-visible behavior changes. Start every story line with its label `US-1` through `US-n` (`1. US-1: As a <actor>, I want <capability>, so that <benefit>.`; `- US-1: …` also works). A list number alone (`1. As a …`) is not a label, and `spec_log` `lint` rejects it. Keep one story per distinct actor+outcome, no padding.

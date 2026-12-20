@@ -15,6 +15,52 @@ const BIOME = ["// biome", "-ignore lint/style/noNonNullAssertion:"].join("");
 const NOQA = ["import os  # no", "qa"].join("");
 const AS_ANY = ["const x = y as", " any;"].join("");
 const ALLOW = ["allow", "-suppression"].join("");
+// Test skip and focus markers, joined from parts for the same reason.
+const IT_SKIP = ["it.sk", "ip('adds', () => {"].join("");
+const UNEXPLAINED_TEST_MARKERS = [
+  IT_SKIP,
+  ["test.on", "ly('adds', () => {"].join(""),
+  ["describe.sk", "ip('cart', () => {"].join(""),
+  ["x", "it('adds', () => {"].join(""),
+  ["f", "describe('cart', () => {"].join(""),
+  ["@pytest.mark.sk", "ip"].join(""),
+  ["@pytest.mark.xf", "ail"].join(""),
+  ["    pytest.sk", "ip()"].join(""),
+  ["\tt.Skip", "Now()"].join(""),
+  ["#[ign", "ore]"].join(""),
+  ["@Disa", "bled"].join(""),
+  ["@Ign", "ore"].join(""),
+  ["throw XCT", "Skip()"].join(""),
+  ["#[ign", 'ore = ""]'].join(""),
+  ["#[ign", 'ore = "  "]'].join(""),
+  ["@Ign", 'ore public void f() { run("x"); }'].join(""),
+  ["\tt.Skip", 'Now(); t.Log("later")'].join(""),
+];
+const EXPLAINED_TEST_MARKERS = [
+  ["@pytest.mark.sk", 'ip(reason="needs network")'].join(""),
+  ["@pytest.mark.xf", 'ail(reason="bug 12")'].join(""),
+  ["    pytest.sk", 'ip("no GPU")'].join(""),
+  ["@unittest.sk", 'ip("flaky on CI")'].join(""),
+  ["\tt.Sk", 'ip("needs docker")'].join(""),
+  ["#[ign", 'ore = "slow"]'].join(""),
+  ["@Disa", 'bled("JIRA-1")'].join(""),
+  ["throw XCT", 'Skip("iOS 18 only")'].join(""),
+];
+const CONDITIONAL_TEST_MARKERS = [
+  ["test.sk", "ipIf(isWindows)('adds', () => {"].join(""),
+  ["@pytest.mark.sk", "ipif(sys.platform == 'win32')"].join(""),
+  ["@unittest.sk", "ipUnless(HAS_GPU)"].join(""),
+  ["try XCT", "SkipIf(isSim)"].join(""),
+  "model.fit(x, y)",
+  "const text = 'test only';",
+  // Iterator calls and Playwright's conditional form are not test markers.
+  ["let v: Vec<_> = it.sk", "ip(1).collect();"].join(""),
+  ["stream.use { it.sk", "ip(16) }"].join(""),
+  ["test.sk", "ip(browserName === 'firefox', 'no API');"].join(""),
+  // The reason sits on the next line, where a one-line check cannot see it.
+  ["@pytest.mark.sk", "ip("].join(""),
+  ["test.sk", "ip(browserName === 'firefox', 'no API');"].join(""),
+];
 
 const noDisk = () => null;
 
@@ -292,6 +338,55 @@ describe("suppression guard", () => {
           ],
         },
         noDisk,
+      ),
+    ).toBeNull();
+  });
+
+  it("refuses test skip and focus markers without a reason", () => {
+    for (const line of UNEXPLAINED_TEST_MARKERS) {
+      expect(
+        getSuppressionMessage(
+          "edit",
+          { path: "a.test.ts", edits: [{ oldText: "x", newText: line }] },
+          noDisk,
+        ),
+      ).toContain(line.trim());
+    }
+  });
+
+  it("allows test markers that state a reason", () => {
+    for (const line of [
+      ...EXPLAINED_TEST_MARKERS,
+      `${IT_SKIP} // ${ALLOW}: waits on the payments sandbox`,
+    ]) {
+      expect(
+        getSuppressionMessage(
+          "edit",
+          { path: "a_test.py", edits: [{ oldText: "x", newText: line }] },
+          noDisk,
+        ),
+      ).toBeNull();
+    }
+  });
+
+  it("allows conditional skips and look-alike words", () => {
+    for (const line of CONDITIONAL_TEST_MARKERS) {
+      expect(
+        getSuppressionMessage(
+          "edit",
+          { path: "a.test.ts", edits: [{ oldText: "x", newText: line }] },
+          noDisk,
+        ),
+      ).toBeNull();
+    }
+  });
+
+  it("allows an edit to a test that is already skipped", () => {
+    expect(
+      getSuppressionMessage(
+        "write",
+        { path: "a.test.ts", content: `${IT_SKIP}\n  expect(1).toBe(1);\n` },
+        () => `${IT_SKIP}\n  expect(1).toBe(2);\n`,
       ),
     ).toBeNull();
   });
