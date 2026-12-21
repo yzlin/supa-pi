@@ -147,6 +147,7 @@ export interface PresentationState {
     timer?: ReturnType<typeof setTimeout>;
     codemodeHeader?: boolean;
     codemodeCount?: number;
+    codemodeFailed?: number;
     codemodeBytes?: number;
     codemodeExpanded?: boolean;
     plannedPreview?: string;
@@ -1131,6 +1132,10 @@ function codemodeHeader(
     if (settled) {
       summary += ` · ${presentation.codemodeBytes ?? 0} bytes`;
     }
+    // Last in the middle: fitMiddle trims from the left, so this survives.
+    if (presentation.codemodeFailed) {
+      summary += theme.fg("error", ` · ${presentation.codemodeFailed} failed`);
+    }
   }
   const duration = formatToolDuration(
     presentation.durationMs ??
@@ -1241,6 +1246,9 @@ function renderCodemodeResult(
     !output.collapsed;
   state.codemodeExpanded = expanded;
   state.codemodeCount = calls.length;
+  state.codemodeFailed = calls.filter(
+    (call) => isCodemodeNestedCall(call) && call.status === "error",
+  ).length;
   if (!options.isPartial) {
     state.codemodeBytes = Buffer.byteLength(
       result.content

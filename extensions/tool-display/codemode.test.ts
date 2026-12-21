@@ -100,6 +100,26 @@ test("codemode top row updates pending live counts and settled bytes without dup
   expect(visibleWidth("🧩")).toBe(2);
 });
 
+test("codemode top row counts failed nested calls even when the script completes", () => {
+  const s = setup();
+  s.result([nested("error"), nested("ok")], false, true);
+  expect(clean(s.call.render(150))[0]).toContain(
+    "codemode 2 tool calls · 1 failed → running",
+  );
+  const calls = [
+    nested("error"),
+    ...Array.from({ length: 9 }, () => nested("ok")),
+    nested("error"),
+  ];
+  s.result(calls);
+  const top = clean(s.call.render(150))[0];
+  expect(top).toMatch(/11 tool calls · \d+ bytes · 2 failed → done in 2s/u);
+  expect(tokens).toContainEqual(["error", " · 2 failed"]);
+  expect(clean(s.call.render(40))[0]).toContain("2 failed");
+  s.result([nested("ok")]);
+  expect(clean(s.call.render(150))[0]).not.toContain("failed");
+});
+
 test("script is highlighted, normalized and capped at ten visual lines with public expansion hint", () => {
   const code = `${Array.from({ length: 12 }, (_, i) => `\tconst x${i} = ${i};\r`).join("\n")}\n\n`;
   const s = setup(code);

@@ -493,7 +493,7 @@ test("codemode TUI shares a single live summary and expands fixed previews with 
     true,
   );
   let rows = contentRows(component, 120).map(stripVTControlCharacters);
-  expect(rows[0]).toContain("codemode 10 tool calls → running");
+  expect(rows[0]).toContain("codemode 10 tool calls · 1 failed → running");
   expect(rows.join("\n")).toContain("2 more lines");
   expect(rows.join("\n")).toContain("2 earlier calls");
   expect(rows.join("\n")).not.toContain("bytes");
