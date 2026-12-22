@@ -9,23 +9,26 @@ function readRepositoryFile(path: string): string {
 const reviewAgents = ["agents/reviewer.md"];
 
 describe("Plain report wiring contracts", () => {
-  it("keeps telegraph scoped to global instructions, chat, and progress", () => {
+  it("asks for short complete sentences in chat and progress", () => {
     const globalAgents = readRepositoryFile("AGENTS.global.md");
 
     expect(globalAgents).toContain(
-      "telegraph for global AGENTS, chat replies, progress updates",
+      "chat replies and progress updates are short, in complete plain sentences",
     );
     expect(globalAgents).toContain(
       "Final reports after multi-step work follow `plain-report`",
     );
   });
 
-  it("loads plain-report for closing reports but keeps other replies terse", () => {
+  it("asks for a plan first and loads plain-report only for closing reports", () => {
     const corePrompt = readRepositoryFile("extensions/core-prompt/prompt.md");
     const output = corePrompt.split("<output>")[1]?.split("</output>")[0];
 
     expect(output).toContain(
-      "For a Final report (the reply that closes multi-step work), load and follow the `plain-report` skill; other replies stay terse.",
+      "Before you start, tell the user in a sentence or two what you plan to do.",
+    );
+    expect(output).toContain(
+      "For a Final report (the reply that closes multi-step work), load and follow the `plain-report` skill; other replies stay short, in complete sentences.",
     );
   });
 

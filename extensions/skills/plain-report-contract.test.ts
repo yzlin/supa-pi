@@ -27,7 +27,7 @@ describe("plain-report skill contract", () => {
     const skill = readSkill();
 
     expect(skill).toContain(
-      "Do not use Plain report for chat replies, one-line answers, lookups, or progress updates. Those stay terse and telegraphic.",
+      "Do not use Plain report for chat replies, one-line answers, lookups, or progress updates. Those stay short, in complete sentences.",
     );
     expect(skill).toContain(
       "When caveman mode is on, caveman voice overrides Plain report and the chat/progress style.",

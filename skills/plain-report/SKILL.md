@@ -9,7 +9,7 @@ description: Write Final reports and reviewer why/change text in Plain report st
 
 - Use Plain report for Final reports and reviewer `why`/`change` text.
 - A Final report closes multi-step work: edits, investigations, delegated work, or review, diagnose, and grill summaries.
-- Do not use Plain report for chat replies, one-line answers, lookups, or progress updates. Those stay terse and telegraphic.
+- Do not use Plain report for chat replies, one-line answers, lookups, or progress updates. Those stay short, in complete sentences.
 - When caveman mode is on, caveman voice overrides Plain report and the chat/progress style.
 - Higher-priority instructions, tested contracts, and required report structures take precedence over these style rules.
 

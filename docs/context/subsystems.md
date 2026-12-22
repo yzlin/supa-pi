@@ -13,7 +13,7 @@ Implemented product directions per subsystem. Domain language, glossary, and pro
 
 Implemented as prompt and skill text. Contract tests verify the wiring; they do not prove model adherence. The idea comes from Andrej Karpathy's 2026-10-02 post on making LLM output easier to understand. The goal is faster oversight of agent output.
 
-- Style is split by surface. Chat replies and progress updates stay telegraph. Final reports use Plain report style. Caveman mode, when on, overrides both.
+- Style is split by surface. Chat replies and progress updates are short, in complete sentences (until 2026-12-22 they were telegraph; the Opus 5.6 guide says to remove drop-grammar rules). Final reports use Plain report style. Caveman mode, when on, overrides both.
 - The `plain-report` skill owns the Plain report rules. The core prompt `<output>`, `AGENTS.global.md`, reviewer and verifier agents, `/wait-what`, and grilling summaries reference it. The skill paraphrases a subset of ASD-STE100; it does not copy the spec text or dictionary.
 - `/review` takes part only through reviewer-written `why`/`change` text. The renderer and report contract stay unchanged.
 - `/show-me [text|diagram|html] [topic]` re-renders the last result at the chosen Explainer rung. With no argument, it picks the smallest useful rung. HTML explainers are discardable: they are written to `$TMPDIR/supa-pi-show-me/`, shown through Glimpse, and never stored in the repo.

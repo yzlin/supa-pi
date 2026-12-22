@@ -48,7 +48,7 @@ const expectedAgentProtocol = `## Agent Protocol
 - Editor: \`zed <path>\`.
 - Prove it works: narrowest sufficient real proof → \`~/.pi/agent/rules/principles/prove-it-works.md\`.
 - Before non-trivial coding: state assumptions, material ambiguities, and done criteria.
-- Style: telegraph for global AGENTS, chat replies, progress updates. Drop filler/grammar. Min tokens. Final reports after multi-step work follow \`plain-report\`.
+- Style: chat replies and progress updates are short, in complete plain sentences. Final reports after multi-step work follow \`plain-report\`.
 - Smallest complete change; no drive-by refactors → \`~/.pi/agent/rules/principles/laziness-protocol.md\`.
 - No speculative abstraction/config/flexibility → \`~/.pi/agent/rules/principles/subtract-before-you-add.md\`.
 - Principles: one rule per file in \`~/.pi/agent/rules/principles/\`; name the one that changed a decision.`;
