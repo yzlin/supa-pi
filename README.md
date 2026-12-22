@@ -50,10 +50,10 @@ See `package.json` for the full registration list.
 `agents/` ships custom subagents for common coding workflows, including:
 
 - `executor`: writes code for one delegated unit
-- `explorer`: read-only code and web exploration; `/research` runs it on `claude-code/claude-opus-5-5`
+- `explorer`: read-only code and web exploration; `/research` runs it on `claude-code/claude-opus-5-6`
 - `reviewer`: read-only review through a lens file (`code`, `security`, `database`, `performance`, `motion` for `/review`; `spec` for Spec review)
 - `review-verifier`: groups and verifies `/review` findings
-- `dc-verifier`: independent Finish verifier for `/execute`, on `claude-code/claude-opus-5-5`
+- `dc-verifier`: independent Finish verifier for `/execute`, on `claude-code/claude-opus-5-6`
 
 An agent exists only for a code-enforced boundary: a tool set, disallowed tools, a report schema, or a hook that matches its name. Focus text lives in the calling skill. See ADR 0007.
 
@@ -177,7 +177,7 @@ The locked checkout dependencies are installed before local-path registration be
 
 Fresh setup uses Pi's official fullscreen TUI by default. Setup skips settings initialization when `settings.json` exists and preserves existing TUI-mode preferences; package installation can still update the packages list. Existing users can select fullscreen via `/settings` or start Pi with `--tui-mode fullscreen`. Both regular and fullscreen modes are supported.
 
-A fresh install defaults to `claude-code/claude-opus-5-5` through the `pi-claude-code` package, which needs a Claude subscription and the `claude` CLI.
+A fresh install defaults to `claude-code/claude-opus-5-6` through the `pi-claude-code` package, which needs a Claude subscription and the `claude` CLI.
 
 After setup, restart Pi to pick up the changes.
 

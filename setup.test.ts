@@ -214,7 +214,7 @@ describe("setup local package deployment", () => {
       ),
     ).toMatchObject({
       defaultProvider: "claude-code",
-      defaultModel: "claude-opus-5-5",
+      defaultModel: "claude-opus-5-6",
       defaultThinkingLevel: "high",
     });
     expect(

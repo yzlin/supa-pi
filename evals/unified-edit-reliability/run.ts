@@ -77,7 +77,7 @@ const TIMEOUT_MS = 300_000;
 
 const { values } = parseArgs({
   options: {
-    model: { type: "string", default: "claude-code/claude-sonnet-5-5" },
+    model: { type: "string", default: "claude-code/claude-sonnet-5-6" },
     cases: { type: "string" },
     concurrency: { type: "string", default: "4" },
   },

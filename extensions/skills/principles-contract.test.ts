@@ -99,7 +99,7 @@ describe("principles contract (wiring, not model adherence)", () => {
     );
     expect(investigation).toContain("The main session owns research dispatch");
     expect(investigation).toContain('agent: "explorer"');
-    expect(investigation).toContain('model: "claude-code/claude-opus-5-5"');
+    expect(investigation).toContain('model: "claude-code/claude-opus-5-6"');
     expect(investigation).toContain(
       "## Sources (kept and dropped, with reasons)",
     );

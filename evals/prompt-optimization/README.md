@@ -17,7 +17,7 @@ bun run eval:prompts
 bun run eval:prompts -- --model openai-codex/gpt-5.6-sol --candidate-model openai-codex/gpt-6-astra --thinking high --repetitions 3
 
 # Use a model from an extension-registered provider (for example Claude Code)
-bun run eval:prompts -- --extension ../pi-claude-code --model claude-code/claude-opus-5-5 --case architecture-narrow-scope --repetitions 2
+bun run eval:prompts -- --extension ../pi-claude-code --model claude-code/claude-opus-5-6 --case architecture-narrow-scope --repetitions 2
 
 # Compare service tiers
 bun run eval:prompts -- --compare-service-tier --thinking high --case core-orchestration --repetitions 4

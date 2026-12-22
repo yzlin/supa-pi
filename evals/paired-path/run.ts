@@ -49,7 +49,7 @@ export function parseArgs(argv: string[]): Options {
   const options: Options = {
     caseIds: [],
     repetitions: 1,
-    model: "claude-code/claude-opus-5-5",
+    model: "claude-code/claude-opus-5-6",
     thinking: "medium",
     out: join(
       "/tmp",
@@ -217,7 +217,7 @@ export function buildHome(
         packages: [CLAUDE_CODE_PACKAGE],
         extensions: Object.values(caseExtensions).flat(),
         defaultProvider: "claude-code",
-        defaultModel: "claude-opus-5-5",
+        defaultModel: "claude-opus-5-6",
         defaultThinkingLevel: "medium",
         enableSkillCommands: true,
       },

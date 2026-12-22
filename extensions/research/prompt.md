@@ -1,6 +1,6 @@
 # Research
 
-Run the requested research through blocking `subagent({agent: "explorer", model: "claude-code/claude-opus-5-5", task})` delegation.
+Run the requested research through blocking `subagent({agent: "explorer", model: "claude-code/claude-opus-5-6", task})` delegation.
 
 Requirements:
 - Do not perform the research directly in the main session unless the delegation tool itself is genuinely unavailable.

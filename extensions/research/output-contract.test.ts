@@ -14,7 +14,7 @@ describe("research output ownership contract", () => {
     const command = buildResearchCommandMessage("compare Bun and Node");
 
     expect(command).toContain(
-      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-5", task})',
+      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-6", task})',
     );
     expect(command).toContain("exactly one blocking subagent call");
     const tools = role.match(/^tools: (.+)$/m)?.[1] ?? "";

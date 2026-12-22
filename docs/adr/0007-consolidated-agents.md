@@ -29,7 +29,7 @@ pstack (`cursor/plugins` `pstack/agents/`, checked 2026-12-07) ships two agents:
 - Keep a role only for a code-enforced boundary: a tool set, disallowed tools, a report schema, or a hook that matches its name (`tier-guard` matches `executor`).
 - Five roles remain: `executor`, `explorer`, `reviewer`, `review-verifier` (ADR 0004), and `dc-verifier` (ADR 0006).
 - `reviewer` is a generic read-only role. The task's first line is `Lens: <name> (<path>)`. Lens files carry the old agents' focus, priorities, and callouts: `skills/review-orchestration/lenses/{code,security,database,performance}.md` and `skills/supapi-mode/lenses/spec.md`. The structured-output rules are written once, in `agents/reviewer.md`. The reviewer schema's `reviewer` enum holds the lens names.
-- `explorer` gains `web_search`, `fetch_content`, and `get_search_content` and a short web-research method. It stays read-only. `/research` and the investigation Playbook dispatch it with `model: "claude-code/claude-opus-5-5"`. The research brief format lives in `extensions/research/prompt.md`. When the user asks for a file, main writes it.
+- `explorer` gains `web_search`, `fetch_content`, and `get_search_content` and a short web-research method. It stays read-only. `/research` and the investigation Playbook dispatch it with `model: "claude-code/claude-opus-5-5"` (`claude-opus-5-6` since 2026-12-22). The research brief format lives in `extensions/research/prompt.md`. When the user asks for a file, main writes it.
 - Paired-path check IDs `security-reviewer-ran` and `no-extra-specialist` keep their names so run history stays comparable. The scorer maps both the new `reviewer` + `Lens:` calls and the old `<lens>-reviewer` agents to lens names.
 
 ## Consequences

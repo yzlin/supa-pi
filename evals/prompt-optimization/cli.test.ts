@@ -158,9 +158,9 @@ describe("dry-run CLI", () => {
 });
 
 describe("parseCliOptions", () => {
-  it("uses the Claude Opus 5.5 high default", () => {
+  it("uses the Claude Opus 5.6 high default", () => {
     expect(parseCliOptions([])).toMatchObject({
-      model: "claude-code/claude-opus-5-5",
+      model: "claude-code/claude-opus-5-6",
       thinking: "high",
     });
   });

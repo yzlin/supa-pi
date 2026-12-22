@@ -1,7 +1,7 @@
 ---
 description: "Fast read-only explorer for code and web research"
 tools: read, bash, grep, find, ls, web_search, fetch_content, get_search_content, codemode
-model: claude-code/claude-sonnet-5-5
+model: claude-code/claude-sonnet-5-6
 thinking: low
 caveman: true
 ---

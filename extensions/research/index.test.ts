@@ -55,7 +55,7 @@ describe("research command", () => {
     );
 
     expect(message).toContain(
-      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-5", task})',
+      'subagent({agent: "explorer", model: "claude-code/claude-opus-5-6", task})',
     );
     expect(message).toContain("exactly one blocking subagent call");
     expect(message).not.toMatch(

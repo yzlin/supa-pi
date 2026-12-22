@@ -1,7 +1,7 @@
 ---
 description: Groups and independently verifies multi-model review findings against changed code.
 tools: read, bash, codemode
-model: claude-code/claude-opus-5-5
+model: claude-code/claude-opus-5-6
 thinking: low
 caveman: false
 ---

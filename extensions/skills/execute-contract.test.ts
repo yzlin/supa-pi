@@ -151,7 +151,7 @@ describe("execute Playbook contract (wiring, not model adherence)", () => {
       "extensions: false",
       "skills: false",
       "disallowed_tools: spec_log, goal_checkpoint, subagent",
-      "model: claude-code/claude-opus-5-5",
+      "model: claude-code/claude-opus-5-6",
       "thinking: high",
     ]) {
       expect(agent).toContain(line);

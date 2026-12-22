@@ -178,7 +178,7 @@ if [ ! -f "$PI_AGENT_DIR/settings.json" ]; then
     cat <<EOF
 {
   "defaultProvider": "claude-code",
-  "defaultModel": "claude-opus-5-5",
+  "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "high",
   "packages": [
 EOF

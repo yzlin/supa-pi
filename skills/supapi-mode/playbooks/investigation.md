@@ -13,7 +13,7 @@ You own the answer. The deliverable is a cited explanation or a recommendation, 
    ```
    subagent({
      agent: "explorer",
-     model: "claude-code/claude-opus-5-5",
+     model: "claude-code/claude-opus-5-6",
      task: `
        Research existing tools for: [CONCRETE QUESTION]
        Language/framework: [LANG]
