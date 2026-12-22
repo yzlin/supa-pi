@@ -84,6 +84,7 @@
       "./extensions/suppression-guard.ts",
       "./extensions/tier-guard.ts",
       "./extensions/default-model.ts",
+      "./extensions/slow-command.ts",
       "./extensions/agents-local"
     ]
   },

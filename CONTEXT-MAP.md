@@ -26,6 +26,7 @@
 - `docs/context/subsystems.md` — read before changing a subsystem named in its headings (oversight output, Sift, PR workflow, model profiles, codemode, tool rendering, retro, subagents, Spec workflow, local context overlay, Claude provider, statechart, formal verification skills, Playbooks, skill CLI); holds the implemented directions moved out of `CONTEXT.md`.
 - `docs/context/extension-registration.md` — read before changing `package.json -> pi.extensions`, documenting active Extensions, or reasoning about disabled Extension code.
 - `extensions/suppression-guard.ts` and its paragraph in `docs/context/extension-registration.md` — read before changing which suppressions agents may add, the override forms, or the edit input shapes the guard parses.
+- `extensions/slow-command.ts` and its paragraph in `docs/context/extension-registration.md` — read before changing the slow-command reminder, its model gate, or how a stored custom message becomes a `system` message.
 - `docs/context/ask.md` — read before changing the active Ask Extension, its public `ask` tool or `/ask-stats` command, schema/result shape, keyboard behavior, validation, or rpiv-divergence documentation.
 - `docs/context/code-improvement.md` — read before changing `/simplify` or code-improvement prompt files.
 - `docs/context/model-routing.md` — read before checking or documenting current repository model defaults for setup, agents, review, evals, or Fast Mode; live settings and overrides may differ.
